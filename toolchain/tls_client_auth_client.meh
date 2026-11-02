@@ -1,0 +1,29 @@
+@inc os
+@inc tls
+@inc crypto
+
+fn readFile(path:string) []byte, error
+{
+	f, e = os.Open(path, "r"); if e != nil { ret bytes(0), e }
+	b = bytes(65536); n, e = f.read(b); f.close(); if e != nil { ret bytes(0), e }; b = b[0:n]
+	ret b, nil
+}
+
+fn main()
+{
+	root, e = readFile(os.Envstr("MEH_TLS_CA_DER", "")); if e != nil { println("server CA read failed"); exit(1) }
+	trust = crypto.NewTrustStore(); e = trust.AddDER(root); if e != nil { println("server CA rejected"); exit(1) }
+	config = new tls.TlsClientConfig(trust)
+	if os.Envstr("MEH_TLS_NO_CLIENT_CERT", "") != "1"
+	{
+		cert, e = readFile(os.Envstr("MEH_TLS_CLIENT_CERT_DER", "")); if e != nil { println("client certificate read failed"); exit(1) }
+		key, e = readFile(os.Envstr("MEH_TLS_CLIENT_KEY_DER", "")); if e != nil { println("client key read failed"); exit(1) }
+		chain = new([][]byte); append(chain, cert)
+		credentials, e = tls.NewTlsCredentialsFromDER(chain, key); if e != nil { println("client credentials rejected"); exit(1) }
+		config.ClientCredentials(credentials)
+	}
+	connection, e = tls.TlsDialWithConfig(os.Envstr("MEH_TLS_HOST", "localhost"), os.Envint("MEH_TLS_SERVER_PORT", 19670), os.Envint("MEH_TLS_TIMEOUT", 20), config)
+	if e != nil { println("client handshake failed: " + e.str()); exit(1) }
+	probe = bytes(1); _, e = connection.read(probe)
+	connection.close(); println("client authentication client ok")
+}

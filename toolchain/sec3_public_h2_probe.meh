@@ -1,0 +1,28 @@
+// The SEC-3 public endpoint gate intentionally has no host override.
+@inc http
+@inc tls
+
+fn main()
+{
+	connection, e = tls.TlsDialWithALPN("grimdork.net", 443, 10, ["h2"], nil)
+	if e != nil { println("TLS connection failed: " + e.str()); exit(1) }
+	if connection.SelectedProtocol() != "h2"
+	{
+		println("required ALPN h2 was not negotiated")
+		connection.close()
+		exit(1)
+	}
+	req = new http.Request
+	req.method = "GET"
+	req.url = "https://grimdork.net/"
+	response, e = http.HTTP2DoRequest(connection, req, "grimdork.net", "/", true)
+	closeError = connection.close()
+	if e != nil { println("HTTP/2 GET failed: " + e.str()); exit(1) }
+	if closeError != nil { println("TLS close failed: " + closeError.str()); exit(1) }
+	if response.status < 200 or response.status >= 300
+	{
+		println("required direct 2xx response was not received: " + response.status.str())
+		exit(1)
+	}
+	println("SEC-3 public HTTP/2 probe passed: " + response.status.str())
+}

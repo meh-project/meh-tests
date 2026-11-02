@@ -1,0 +1,26 @@
+// Small timed workload for the BSD gate. It runs a benchmark at all and, by
+// requiring the monotonic clock to advance, catches a wrong clock_gettime
+// clock ID on the target.
+@inc os
+
+fn main()
+{
+	start = clock()
+	sum = 0
+	for i = 0; i < 5000000; i += 1
+	{
+		sum = (sum * 1103515245 + 12345) % 2147483647
+	}
+	elapsed = clock() - start
+	if elapsed <= 0
+	{
+		println("bsd bench: monotonic clock did not advance (elapsed={})", elapsed)
+		exit(1)
+	}
+	if sum == 0
+	{
+		println("bsd bench: workload produced no state")
+		exit(1)
+	}
+	println("bsd bench ok: {}ms", elapsed)
+}

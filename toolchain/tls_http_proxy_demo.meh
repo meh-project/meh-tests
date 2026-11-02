@@ -1,0 +1,121 @@
+// Coroutine HTTP/HTTPS/reverse-proxy acceptance program.
+@inc crypto
+@inc http
+@dot http
+@inc net
+@inc os
+@inc tls
+
+fn readDER(path:string) []byte, error
+{
+	file, e = os.Open(path, "r")
+	if e != nil { ret bytes(0), e }
+	data = bytes(65536)
+	n, e = file.read(data)
+	file.close()
+	if e != nil { ret bytes(0), e }
+	data = data[0:n]
+	ret data, nil
+}
+
+fn plainHandler(writer:ResponseWriter, request:Request) error
+{
+	writer.Header("content-type", "text/plain")
+	match writer.WriteString("coroutine http ok")
+	{
+		Err(e): ret e
+		OK(n): ret nil
+	}
+}
+
+fn tlsHandler(writer:ResponseWriter, request:Request) error
+{
+	if request.path == "/health"
+	{
+		writer.Header("content-type", "text/plain")
+		match writer.WriteString("coroutine https ok")
+		{
+			Err(e): ret e
+			OK(n): ret nil
+		}
+	}
+	proxy = new http.ReverseProxyHandler("http://127.0.0.1:" + os.Envint("MEH_HTTP_PORT", 18480).str())
+	ret proxy.ServeHTTP(writer, request)
+}
+
+fn fail(message:string)
+{
+	println(message)
+	exit(1)
+}
+
+fn runTests(certificate:[]byte, plainListener:net.Listener, tlsListener:tls.TlsListener, httpPort:int64, httpsPort:int64)
+{
+	eprintln("testing plain HTTP")
+	plain, e = GetWithStore("http://127.0.0.1:" + httpPort.str() + "/", nil)
+	if e != nil or plain != "coroutine http ok" { tlsListener.Close(); plainListener.Close(); fail("plain HTTP request failed") }
+
+	eprintln("testing rejected HTTPS")
+	_, e = GetWithStore("https://127.0.0.1:" + httpsPort.str() + "/", nil)
+	if e == nil { tlsListener.Close(); plainListener.Close(); fail("untrusted self-signed certificate accepted") }
+
+	store = crypto.NewTrustStore()
+	e = store.AddDER(certificate)
+	if e != nil { tlsListener.Close(); plainListener.Close(); fail("trust store rejected certificate") }
+	eprintln("testing trusted HTTPS")
+	trusted, e = GetWithStore("https://127.0.0.1:" + httpsPort.str() + "/health", store)
+	if e != nil or trusted != "coroutine https ok" { tlsListener.Close(); plainListener.Close(); fail("explicit trust request failed") }
+
+	eprintln("testing HTTPS proxy")
+	proxied, e = GetWithStore("https://127.0.0.1:" + httpsPort.str() + "/proxy", store)
+	if e != nil or proxied != "coroutine http ok" { tlsListener.Close(); plainListener.Close(); fail("reverse proxy request failed") }
+
+	tlsListener.Close()
+	plainListener.Close()
+}
+
+fn startPlainServer(listener:net.Listener, handler:fn (ResponseWriter, Request) error)
+{
+	Serve(listener, handler)
+}
+
+fn startTLSServer(listener:tls.TlsListener, handler:fn (ResponseWriter, Request) error)
+{
+	ServeTLS(listener, handler)
+}
+
+fn main()
+{
+	eprintln("demo start")
+	certificate, e = readDER(os.Envstr("MEH_TLS_CERT_DER", ""))
+	if e != nil { fail("certificate read failed") }
+	privateKey, e = readDER(os.Envstr("MEH_TLS_KEY_DER", ""))
+	if e != nil { fail("key read failed") }
+	chain = new([][]byte)
+	append(chain, certificate)
+	credentials, e = tls.NewTlsCredentialsFromDER(chain, privateKey)
+	if e != nil { fail("credentials rejected") }
+	eprintln("credentials ready")
+	config = new tls.TlsServerConfig(credentials)
+	config.HandshakeTimeout(5)
+
+	httpPort = os.Envint("MEH_HTTP_PORT", 18480)
+	httpsPort = os.Envint("MEH_HTTPS_PORT", 18443)
+	plainListener, e = net.Listen("127.0.0.1", httpPort, 16)
+	if e != nil { fail("plain listen failed") }
+	eprintln("plain listener ready")
+	tlsListener, e = tls.ListenTLS("127.0.0.1", httpsPort, 16, config)
+	if e != nil { plainListener.Close(); fail("TLS listen failed") }
+	eprintln("TLS listener ready")
+	co startPlainServer(plainListener, plainHandler)
+	co startTLSServer(tlsListener, tlsHandler)
+	sleep(100)
+	if os.Envstr("MEH_HTTP_PROXY_SERVER_ONLY", "") != ""
+	{
+		println("TLS HTTP proxy server ready")
+		ServeTLS(tlsListener, tlsHandler)
+		ret
+	}
+	runTests(certificate, plainListener, tlsListener, httpPort, httpsPort)
+	println("TLS HTTP proxy demo ok")
+}

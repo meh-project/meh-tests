@@ -1,0 +1,37 @@
+@inc os
+@inc tls
+@inc crypto
+
+fn readFile(path:string) []byte, error
+{
+	f, e = os.Open(path, "r"); if e != nil { ret bytes(0), e }
+	b = bytes(65536); n, e = f.read(b); f.close(); if e != nil { ret bytes(0), e }; b = b[0:n]
+	ret b, nil
+}
+
+fn main()
+{
+	cert, e = readFile(os.Envstr("MEH_TLS_CERT_DER", "")); if e != nil { println("server certificate read failed"); exit(1) }
+	key, e = readFile(os.Envstr("MEH_TLS_KEY_DER", "")); if e != nil { println("server key read failed"); exit(1) }
+	root, e = readFile(os.Envstr("MEH_TLS_CLIENT_CA_DER", "")); if e != nil { println("client CA read failed"); exit(1) }
+	chain = new([][]byte); append(chain, cert)
+	credentials, e = tls.NewTlsCredentialsFromDER(chain, key); if e != nil { println("server credentials rejected"); exit(1) }
+	trust = crypto.NewTrustStore(); e = trust.AddDER(root); if e != nil { println("client CA rejected"); exit(1) }
+	config = new tls.TlsServerConfig(credentials)
+	if os.Envstr("MEH_TLS_CLIENT_AUTH", "require") == "request" { config.RequestClientCertificate() } else { config.RequireClientCertificate() }
+	config.ClientTrustStore(trust); config.EnablePostHandshakeAuthentication(); config.HandshakeTimeout(os.Envint("MEH_TLS_TIMEOUT", 20))
+	listener, e = tls.ListenTLS("127.0.0.1", os.Envint("MEH_TLS_SERVER_PORT", 19670), 8, config)
+	if e != nil { println("listen failed"); exit(1) }
+	readyPath = os.Envstr("MEH_TLS_READY_FILE", "")
+	if readyPath != ""
+	{
+		ready, re = os.Create(readyPath, 0o600)
+		if re != nil { listener.Close(); println("ready file failed"); exit(1) }
+		_, re = ready.writeStr(os.Envint("MEH_TLS_SERVER_PORT", 19670).str())
+		closeError = ready.close()
+		if re != nil or closeError != nil { listener.Close(); println("ready file failed"); exit(1) }
+	}
+	connection, e = listener.Accept()
+	if e != nil { println("handshake failed: " + e.str()); listener.Close(); exit(1) }
+	connection.close(); listener.Close(); println("client authentication ok")
+}

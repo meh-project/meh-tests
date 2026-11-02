@@ -1,0 +1,17 @@
+@inc crypto
+@inc tls
+@inc test
+
+fn testTLSSigningPolicy(t:test.Tester)
+{
+	algorithms:[]string = ["mldsa44", "mldsa65", "mldsa87"]
+	for algorithm = algorithms
+	{
+		certificates = new([]crypto.X509Certificate)
+		privateKey:crypto.RSAPrivateKey = nil
+		credentials = new tls.TlsCredentials(certificates, privateKey)
+		credentials.privateKeyAlgorithm = algorithm
+		_, e = tls.Tls13SignCertificateVerify(credentials, bytes(32))
+		t.expect(e != nil, "reject unaudited local ML-DSA signing")
+	}
+}

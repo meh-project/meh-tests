@@ -1,0 +1,43 @@
+@inc os
+@inc tls
+@inc crypto
+
+class AcceptReplayPolicy
+{
+	fn AllowEarlyData(identity:[]byte, clientAddress:string, age:int64) bool
+	{
+		ret os.Envstr("MEH_TLS_EARLY_ACCEPT", "1") == "1"
+	}
+}
+
+fn main()
+{
+	certificateFile, e = os.Open(os.Envstr("MEH_TLS_CERT_DER", ""), "r")
+	if e != nil { println("certificate read failed"); exit(1) }
+	certificate = bytes(65536); n, e = certificateFile.read(certificate); certificateFile.close()
+	if e != nil { println("certificate read failed"); exit(1) }; certificate = certificate[0:n]
+	keyFile, e = os.Open(os.Envstr("MEH_TLS_KEY_DER", ""), "r")
+	if e != nil { println("key read failed"); exit(1) }
+	key = bytes(65536); n, e = keyFile.read(key); keyFile.close()
+	if e != nil { println("key read failed"); exit(1) }; key = key[0:n]
+	chain = new([][]byte); append(chain, certificate)
+	credentials, e = tls.NewTlsCredentialsFromDER(chain, key)
+	if e != nil { println("credentials rejected"); exit(1) }
+	tickets = tls.NewTlsSessionTicketStore(300); e = tickets.Initialise()
+	if e != nil { println("ticket store failed"); exit(1) }
+	config = new tls.TlsServerConfig(credentials); config.SessionTickets(tickets); config.EnableEarlyData(new AcceptReplayPolicy)
+	listener, e = tls.ListenTLS("127.0.0.1", os.Envint("MEH_TLS_SERVER_PORT", 18443), 8, config)
+	if e != nil { println("listen failed"); exit(1) }
+	for i = 0; i < 2; i += 1
+	{
+		connection, e = listener.Accept()
+		if e != nil { println("handshake failed: " + e.str()); listener.Close(); exit(1) }
+		if i == 1 and os.Envstr("MEH_TLS_REQUIRE_EARLY", "0") == "1"
+		{
+			data = bytes(32); n, e = connection.read(data)
+			if e != nil or n != 11 or str(data, 0, n) != "hello early" { println("early data failed"); listener.Close(); exit(1) }
+		}
+		connection.close()
+	}
+	listener.Close()
+}

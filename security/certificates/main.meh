@@ -1,0 +1,115 @@
+@inc os
+@inc net
+@inc tls
+@inc crypto
+
+fn fail(message:string)
+{
+	_, _ = os.WriteStr(2, message + "\n")
+	exit(1)
+}
+
+fn readCertificateFile(path:string) []byte
+{
+	file, e = os.Open(path, "r")
+	if e != nil { fail("open: " + e.str()) }
+	data = bytes(65536)
+	n, re = file.read(data)
+	file.close()
+	if re != nil or n <= 0 { fail("certificate/key read failed") }
+	ret data[0:n]
+}
+
+fn reportPhase(message:string)
+{
+	line = message + "\n"
+	n, e = os.WriteStr(1, line)
+	if e != nil or n != len(line) { fail("phase report failed") }
+}
+
+fn certificateServer()
+{
+	reportPhase("phase: credentials")
+	certificate = readCertificateFile(os.Envstr("MEH_CERT_FILE", ""))
+	key = readCertificateFile(os.Envstr("MEH_KEY_FILE", ""))
+	credentials, e = tls.NewTlsCredentialsFromDER([certificate], key)
+	if e != nil { fail("credentials: " + e.str()) }
+	config = new tls.TlsServerConfig(credentials)
+	config.HandshakeTimeout(20)
+	listener, le = tls.ListenTLS("127.0.0.1", 0, 1, config)
+	if le != nil { fail("listen: " + le.str()) }
+	te = listener.SetTimeout(20)
+	if te != nil { fail("accept timeout: " + te.str()) }
+	_, port, ae = syscallNetLocalAddress(listener.listener.fd)
+	if ae != nil { fail("listener address: " + ae.str()) }
+	reportPhase("ready: " + port.str())
+	connection, he = listener.Accept()
+	if he != nil { fail("handshake: " + he.str()) }
+	reportPhase("phase: shutdown")
+	de = connection.conn.SetDeadline(clock() + 20000)
+	if de != nil { fail("shutdown deadline: " + de.str()) }
+	ce = connection.close()
+	listener.Close()
+	if ce != nil { fail("close: " + ce.str()) }
+	reportPhase("server: accepted")
+}
+
+fn certificateClient()
+{
+	host = os.Envstr("MEH_CERT_HOST", "localhost")
+	port = os.Envint("MEH_CERT_PORT", 443)
+	expected = os.Envstr("MEH_CERT_ERROR", "")
+	connection:tls.SecureConn = nil
+	live = os.Envstr("MEH_CERT_MODE", "") == "live"
+	if live
+	{
+		connection, e = tls.TlsDialTimeout(host, port, 5)
+		if e != nil { fail("live TLS: " + e.str()) }
+	}
+	else
+	{
+		store = crypto.NewTrustStore()
+		se = store.AddDER(readCertificateFile(os.Envstr("MEH_CA_FILE", "")))
+		if se != nil { fail("trust store: " + se.str()) }
+		transport, te = net.DialTimeout("127.0.0.1", port, 5)
+		if te != nil { fail("connect: " + te.str()) }
+		connection, e = tls.TlsClientWithALPN(transport, host, new([]string), store)
+		if expected != ""
+		{
+			if e == nil { connection.close(); fail("unexpected certificate acceptance") }
+			if e.str() != expected { fail("wrong rejection: " + e.str()) }
+			println("rejected: " + expected)
+			ret
+		}
+		if e != nil { fail("handshake: " + e.str()) }
+	}
+	if live
+	{
+		_, we = connection.writeStr("HEAD / HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n")
+		if we != nil { fail("HTTP write: " + we.str()) }
+		line = ""
+		for i = 0; i < 1024; i += 1
+		{
+			data = bytes(1)
+			n, re = connection.read(data)
+			if re != nil or n != 1 { fail("HTTP status read failed") }
+			line = line + str(data, 0, 1)
+			if data[0] == 10 { break }
+		}
+		status = strbytes(line)
+		if len(status) < 14 { fail("short HTTP status: " + line) }
+		if str(status, 0, 7) != "HTTP/1." or (status[7] != 48 and status[7] != 49) or status[8] != 32 or status[9] < 49 or status[9] > 53 or status[10] < 48 or status[10] > 57 or status[11] < 48 or status[11] > 57 or status[12] != 32 or status[len(status) - 2] != 13 or status[len(status) - 1] != 10
+		{
+			fail("invalid HTTP status: " + line)
+		}
+	}
+	ce = connection.close()
+	if ce != nil { fail("close: " + ce.str()) }
+	println("client: accepted")
+}
+
+fn main()
+{
+	if os.Envstr("MEH_CERT_MODE", "") == "server" { certificateServer() }
+	else { certificateClient() }
+}

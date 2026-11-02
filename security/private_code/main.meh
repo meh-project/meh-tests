@@ -1,0 +1,77 @@
+// Runtime inputs retain complete signing and public-key derivation paths in
+// generated-code review artefacts. Only public outputs are printed.
+@inc os
+@inc crypto
+
+fn showSignature(signature:[]byte, e:error)
+{
+	if e != nil { println(e.str()); exit(1) }
+	println(crypto.Base64Encode(signature))
+}
+
+fn main()
+{
+	file, e = os.Open(os.Envstr("MEH_PRIVATE_KEY", ""), "r")
+	if e != nil { println(e.str()); exit(1) }
+	der = bytes(65536)
+	n, re = file.read(der)
+	file.close()
+	if re != nil or n <= 0 { println("private key read failed"); exit(1) }
+	der = der[0:n]
+	message = strbytes(os.Envstr("MEH_SIGN_MESSAGE", "review"))
+	algorithm = os.Envstr("MEH_SIGN_ALGORITHM", "rsa")
+	if algorithm == "rsa"
+	{
+		key, ke = crypto.NewRSAPrivateKeyPKCS8DER(der)
+		if ke != nil { println(ke.str()); exit(1) }
+		signature, se = crypto.RSASignSHA256(key, crypto.SHA256(message))
+		showSignature(signature, se)
+		signature, se = crypto.RSASignSHA384(key, crypto.SHA384(message))
+		showSignature(signature, se)
+		signature, se = crypto.RSASignSHA512(key, crypto.SHA512(message))
+		showSignature(signature, se)
+		signature, se = crypto.RSASignPSSSHA256WithSalt(key, crypto.SHA256(message), crypto.SHA256(message))
+		showSignature(signature, se)
+		signature, se = crypto.RSASignPSSWithSalt(key, crypto.SHA384(message), bytes(17), 384, 224)
+		showSignature(signature, se)
+	}
+	else if algorithm == "p256"
+	{
+		key, ke = crypto.NewECDSAPrivateKeyPKCS8DER(der)
+		if ke != nil { println(ke.str()); exit(1) }
+		signature, se = crypto.ECDSASignSHA256(key, crypto.SHA256(message))
+		showSignature(signature, se)
+	}
+	else if algorithm == "ed25519"
+	{
+		key, ke = crypto.NewEd25519PrivateKeyPKCS8DER(der)
+		if ke != nil { println(ke.str()); exit(1) }
+		println(crypto.Base64Encode(key.publicKey.encoded))
+		signature, se = crypto.Ed25519Sign(key, message)
+		showSignature(signature, se)
+	}
+	else if algorithm == "pq"
+	{
+		seed = crypto.SHA256(message)
+		randomness = bytes(32)
+		mu = bytes(64)
+		context = strbytes("review")
+		dsa44, de = crypto.MLDSA44KeyGen(seed); if de != nil { println(de.str()); exit(1) }
+		signature, se = crypto.MLDSA44SignWithContext(dsa44.privateKey, message, context, randomness); showSignature(signature, se)
+		signature, se = crypto.MLDSA44SignInternal(dsa44.privateKey, mu, randomness); showSignature(signature, se)
+		dsa65, de = crypto.MLDSA65KeyGen(seed); if de != nil { println(de.str()); exit(1) }
+		signature, se = crypto.MLDSA65SignWithContext(dsa65.privateKey, message, context, randomness); showSignature(signature, se)
+		signature, se = crypto.MLDSA65SignInternal(dsa65.privateKey, mu, randomness); showSignature(signature, se)
+		dsa87, de = crypto.MLDSA87KeyGen(seed); if de != nil { println(de.str()); exit(1) }
+		signature, se = crypto.MLDSA87SignWithContext(dsa87.privateKey, message, context, randomness); showSignature(signature, se)
+		signature, se = crypto.MLDSA87SignInternal(dsa87.privateKey, mu, randomness); showSignature(signature, se)
+		kemSeed = bytes(64); for i = 0; i < 32; i += 1 { kemSeed[i] = seed[i]; kemSeed[32 + i] = seed[i] ^ 1 }
+		kem768, ke = crypto.MLKEM768KeyGen(kemSeed); if ke != nil { println(ke.str()); exit(1) }
+		ciphertext, _, ke = crypto.MLKEM768Encapsulate(kem768.publicKey, randomness); if ke != nil { println(ke.str()); exit(1) }
+		shared, ke = crypto.MLKEM768Decapsulate(kem768.privateKey, ciphertext); showSignature(shared, ke)
+		kem1024, ke = crypto.MLKEM1024KeyGen(kemSeed); if ke != nil { println(ke.str()); exit(1) }
+		ciphertext, _, ke = crypto.MLKEM1024Encapsulate(kem1024.publicKey, randomness); if ke != nil { println(ke.str()); exit(1) }
+		shared, ke = crypto.MLKEM1024Decapsulate(kem1024.privateKey, ciphertext); showSignature(shared, ke)
+	}
+	else { println("unknown signing algorithm"); exit(1) }
+}

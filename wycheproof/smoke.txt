@@ -1,0 +1,59 @@
+# One line per vector. IDs exercise every primitive/import/API route and all result classes.
+aes_gcm_test.json 1 41 76 94 157
+chacha20_poly1305_test.json 1 146
+ecdsa_secp256r1_sha256_test.json 1 6 472 473 474
+ecdsa_secp256r1_sha512_test.json 1 6 542 543 544
+ed25519_test.json 1 10 151
+hkdf_sha256_test.json 1 25
+hkdf_sha384_test.json 1 22
+hmac_sha224_test.json 1 28
+hmac_sha256_test.json 1 28
+hmac_sha384_test.json 1 28
+hmac_sha512_test.json 1 28
+mldsa_44_sign_noseed_test.json 1 3 5 52 53 64 73
+mldsa_44_sign_seed_test.json 1 3 5 64 90
+mldsa_44_verify_test.json 1 5
+mldsa_65_sign_noseed_test.json 1 3 5 56 57 69 78
+mldsa_65_sign_seed_test.json 1 3 5 69 95
+mldsa_65_verify_test.json 1 5
+mldsa_87_sign_noseed_test.json 1 3 5 47 48 60 69
+mldsa_87_sign_seed_test.json 1 3 5 60 86
+mldsa_87_verify_test.json 1 5
+mlkem_1024_encaps_test.json 18 2
+mlkem_1024_keygen_seed_test.json 1
+mlkem_1024_semi_expanded_decaps_test.json 1 2 6 7
+mlkem_1024_test.json 1 102
+mlkem_768_encaps_test.json 14 2
+mlkem_768_keygen_seed_test.json 1
+mlkem_768_semi_expanded_decaps_test.json 1 2 6 7
+mlkem_768_test.json 1 102
+rsa_pss_2048_sha256_mgf1_0_params_test.json 1 62
+rsa_pss_2048_sha256_mgf1_0_test.json 1 62
+rsa_pss_2048_sha256_mgf1_32_params_test.json 1 62
+rsa_pss_2048_sha256_mgf1_32_test.json 1 62
+rsa_pss_2048_sha384_mgf1_48_test.json 1 94
+rsa_pss_2048_sha512_mgf1sha256_32_params_test.json 1 131
+rsa_pss_3072_sha256_mgf1_32_params_test.json 1 62
+rsa_pss_3072_sha256_mgf1_32_test.json 1 62
+rsa_pss_4096_sha256_mgf1_32_test.json 1 62
+rsa_pss_4096_sha384_mgf1_48_test.json 1 94
+rsa_pss_4096_sha512_mgf1_32_params_test.json 1 131
+rsa_pss_4096_sha512_mgf1_32_test.json 1 131
+rsa_pss_4096_sha512_mgf1_64_params_test.json 1 131
+rsa_pss_4096_sha512_mgf1_64_test.json 1 131
+rsa_pss_misc_params_test.json 37 43 49 55 61
+rsa_pss_misc_test.json 37 43 49 55 61
+rsa_signature_2048_sha224_test.json 1 8 9
+rsa_signature_2048_sha256_test.json 1 8 9
+rsa_signature_2048_sha384_test.json 1 8 9
+rsa_signature_2048_sha512_test.json 1 8 9
+rsa_signature_3072_sha256_test.json 1 8 9
+rsa_signature_3072_sha384_test.json 1 8 9
+rsa_signature_3072_sha512_test.json 1 8 9
+rsa_signature_4096_sha256_test.json 1 8 9
+rsa_signature_4096_sha384_test.json 1 8 9
+rsa_signature_4096_sha512_test.json 1 8 9
+rsa_signature_8192_sha256_test.json 1 8 9
+rsa_signature_8192_sha384_test.json 1 8 9
+rsa_signature_8192_sha512_test.json 1 8 9
+x25519_test.json 1 2

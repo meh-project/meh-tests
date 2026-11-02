@@ -1,0 +1,1223 @@
+{
+  "compiler_revision": "95026cfebbda3ad7dd7b14aa7d7218dac867de75",
+  "files": [
+    {
+      "source": "scripts/build-freebsd-arm64-image.sh",
+      "destination": "scripts/build-freebsd-arm64-image.sh",
+      "sha256": "d6269ca76a99045d7024056abbefccc219af3af64cc184409f0a92f874d86650",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "scripts/build-sec3-linux-arm64-image.sh",
+      "destination": "scripts/build-sec3-linux-arm64-image.sh",
+      "sha256": "afc9602489fb5c305eed74abe2ef361527d97591e3ab2e787c11d46804ee2bbf",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "scripts/qemu-bsd-arm64-preflight.sh",
+      "destination": "scripts/qemu-bsd-arm64-preflight.sh",
+      "sha256": "89d5a97c437781e7ae31c794c99470b90171664f4e8e828bff48d31100ce5add",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "scripts/qemu-linux-sec3-preflight.sh",
+      "destination": "scripts/qemu-linux-sec3-preflight.sh",
+      "sha256": "3ee37bc5de317fe84cc60b21ad81cbb922329e1be9173ec08b99facddbd4b476",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "scripts/sec3-linux-vps-preflight.sh",
+      "destination": "scripts/sec3-linux-vps-preflight.sh",
+      "sha256": "329e7312ea28edae0c07f5871ac6664afa6790d9bff2e247812ffb76e64b77d4",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/certificate_fixture.go",
+      "destination": "security/certificate_fixture.go",
+      "sha256": "f805e14f12c35db4cc617355c6eee1a57580854789c9c1956ea4e13dc42d5a9e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/certificate_fixture_test.go",
+      "destination": "security/certificate_fixture_test.go",
+      "sha256": "5295acaaed0c1e4fdfef756cee07c49f52c176b4fd0f2113bca6d1a319c5c814",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/certificates/main.meh",
+      "destination": "security/certificates/main.meh",
+      "sha256": "7a7a8a8adad6260b8002b89230b6c0bf1e0450ced6a8ceb5c492a4e6284cd5f6",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/check_stack_register.awk",
+      "destination": "security/check_stack_register.awk",
+      "sha256": "bf11a34cf9411b46ab02b91653c327ff2f742e775315d473be23a20d317e0387",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/parser_fuzz.meh",
+      "destination": "security/parser_fuzz.meh",
+      "sha256": "49084db0b3622d2e899b699d21f24b8ed5e490b6a246692e17227c17a5892aca",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/parser_fuzz_test.sh",
+      "destination": "security/parser_fuzz_test.sh",
+      "sha256": "89e9218fcb1bfbbbce0b57042519b5bfddf082165418e4345e514459d0820382",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/private_code/main.meh",
+      "destination": "security/private_code/main.meh",
+      "sha256": "413d54acaf9084709d083f4e3a7cff300034bcda2176ce61bd5d4f14952b81f7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/private_code_closure.go",
+      "destination": "security/private_code_closure.go",
+      "sha256": "4c89fcc72967eaad91020de68ffeded7485e6ed5cb2e01e1e62217f21f701e32",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/private_code_native_review.sh",
+      "destination": "security/private_code_native_review.sh",
+      "sha256": "4c87744c223eaf793c8a1c0792cd247d28a4c7483f427e76e9a44d0f9d295929",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/private_code_revalidate.sh",
+      "destination": "security/private_code_revalidate.sh",
+      "sha256": "b85a8c118874fdf3eece1b92d205d20ae44997c771b42a2e0ed5ad8e4437f708",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/private_code_review.sh",
+      "destination": "security/private_code_review.sh",
+      "sha256": "e085ea495f5d6c7e288c098257e6e67055625d1789f3e53825351956a4d1e786",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/qemu_linux_sec3_preflight_test.sh",
+      "destination": "security/qemu_linux_sec3_preflight_test.sh",
+      "sha256": "dc9d83337b5ce27c8c3ce62f665fe069b2d35530893d0fb131e396a6b6c2ba43",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/sec3_acceptance.sh",
+      "destination": "security/sec3_acceptance.sh",
+      "sha256": "153d93589e48c6dccda6c78f88f137a102889bd2d7465bc911c7fea94931c691",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/sec3_go_http2_fixture.go",
+      "destination": "security/sec3_go_http2_fixture.go",
+      "sha256": "ceaf734d6e968ff6fd2a596d4906966c274a106c67582c40683b5cf00c0dd15c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/sec3_linux_vps_preflight_test.sh",
+      "destination": "security/sec3_linux_vps_preflight_test.sh",
+      "sha256": "1b2511ceabda8dea32b2d83ca631717dd1b0fc1b7ab5268714f3844e223c7816",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/sec3_matrix.sh",
+      "destination": "security/sec3_matrix.sh",
+      "sha256": "ca281f9f66ee16dc8d06d065f51d9e1746e6caa9c304d563a94d3be7fa3a12bd",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/sec3_supervisor.sh",
+      "destination": "security/sec3_supervisor.sh",
+      "sha256": "4354217106f0935015f0a46ae518dde4d9cd6a688172721571bcc8c1c6c54c26",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/security/tls_policy_fixture.go",
+      "destination": "security/tls_policy_fixture.go",
+      "sha256": "8f6a2db6e7df29e5f38139aa7dd10e1842758fbf35612305f0d28ef1e5a624f3",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/ennui_qemu_test.sh",
+      "destination": "toolchain/ennui_qemu_test.sh",
+      "sha256": "1b6031a605e309a699af8fb664cdce2809dd6c0095c692409fcc0861cbe0efa6",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/fixtures/ennui_svc/boot.s",
+      "destination": "toolchain/fixtures/ennui_svc/boot.s",
+      "sha256": "8306bfdc806f8dd7f15145e6892deeedfbbfaed03c0296e78468dde554650efe",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/fixtures/ennui_svc/entry.meh",
+      "destination": "toolchain/fixtures/ennui_svc/entry.meh",
+      "sha256": "f5427d2a63cbdb71dc9e9db917312c54b42af1896da0e246c6cadc21d14eaa9a",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/fixtures/ennui_svc/test.ld",
+      "destination": "toolchain/fixtures/ennui_svc/test.ld",
+      "sha256": "dabcb65d5aa2778abe7f9deeeb719ed448921da8df92adeede92ee895b954555",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/http2_tls_interop_test.sh",
+      "destination": "toolchain/http2_tls_interop_test.sh",
+      "sha256": "210f37437d756aad0878294a0661283d6b2ee0c88edbad98121af22b3369e3f3",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/http_connect_proxy.meh",
+      "destination": "toolchain/http_connect_proxy.meh",
+      "sha256": "66a6b78596c5537d331f140cbb836678dd80db3b9ac970a3fe2c91d25ce6d2f0",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/http_connect_proxy_test.sh",
+      "destination": "toolchain/http_connect_proxy_test.sh",
+      "sha256": "edbf9427fb356366d87f1fe52a20a34d730d543e6f11b88812a2670751e02788",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/http_release_test.sh",
+      "destination": "toolchain/http_release_test.sh",
+      "sha256": "2a204c7ec08e311b00916879c49fd6868de244f75a0fed5e7896f213439ddccc",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/qemu_bsd_arm64_preflight_test.sh",
+      "destination": "toolchain/qemu_bsd_arm64_preflight_test.sh",
+      "sha256": "ac9a5fc819afb6d9648bf86c07ecebb76918fd553a237eb1d0c9a5f2f01bed45",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/sec3_go_http2_interop_test.sh",
+      "destination": "toolchain/sec3_go_http2_interop_test.sh",
+      "sha256": "391823ab47d073d32f9c2ddcda437cbf41c641aeebff689a92ad52cb15d6449c",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/sec3_h2_client.meh",
+      "destination": "toolchain/sec3_h2_client.meh",
+      "sha256": "43cbb0d31d302075ff6c5b8acc240f20817b2ff7cb859a5630d911dfd86e4654",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/sec3_openssl_interop_test.sh",
+      "destination": "toolchain/sec3_openssl_interop_test.sh",
+      "sha256": "898ddbcfc087582f1040a88bf9e2d1881ece64f3c8c59241f7b82b7c88b257c4",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/sec3_public_h2_probe.meh",
+      "destination": "toolchain/sec3_public_h2_probe.meh",
+      "sha256": "26ba4bfa6ece109b82d21201ba31455ddbde5bae0f6e36e21d01f92d50041f60",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/sec3_public_h2_probe_test.sh",
+      "destination": "toolchain/sec3_public_h2_probe_test.sh",
+      "sha256": "4bc2d3b7d2e6ad3cbdd17066418cbedeff235604ee2ba442b3d432660e22ab67",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_aes256_test.sh",
+      "destination": "toolchain/tls_aes256_test.sh",
+      "sha256": "0840014aa30f4a9425ded2a12b8795176dba2e95fe150607d0d332c8b201981a",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_alpn_test.sh",
+      "destination": "toolchain/tls_alpn_test.sh",
+      "sha256": "445c22ff8eeb381de57d164e4cca84c5f8e860440e645bc1e686e5a5e8bbda1f",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_bad_certificate.meh",
+      "destination": "toolchain/tls_bad_certificate.meh",
+      "sha256": "79e5f647fec65f0518df62390d2c47d7718965d9f257d0e38c51ac17ef3befcd",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_bad_signature.meh",
+      "destination": "toolchain/tls_bad_signature.meh",
+      "sha256": "aaeb0ba763e133dbe089f2a621a46b7ecd674bacd7740390f6a9d9d0657b001c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_certificate_verification_test.sh",
+      "destination": "toolchain/tls_certificate_verification_test.sh",
+      "sha256": "4d39ba7f4bf2868d6b38a3d1af957d1add241498b66959eec8fbfc2e9edd91fe",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_client_auth_client.meh",
+      "destination": "toolchain/tls_client_auth_client.meh",
+      "sha256": "b6f2b30294e3e601145229c755a353cf51285e157e4b8ea03d990ce8e4b2f40c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_client_auth_negative_test.sh",
+      "destination": "toolchain/tls_client_auth_negative_test.sh",
+      "sha256": "67763590034f2a6b4d8d465f577d2fe523e3381562d3ee52a4b64bbf1c6d9d10",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_client_auth_server.meh",
+      "destination": "toolchain/tls_client_auth_server.meh",
+      "sha256": "8c4659e56ee0236f7c9d60a3ed5243c86773c365a11d38aae78d2264861c940d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_client_auth_test.sh",
+      "destination": "toolchain/tls_client_auth_test.sh",
+      "sha256": "d94f4453290d3067eaab3b843696f95d40e4f03a60b884f10b7f1cd6d9d5bb6d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_client_fixture.meh",
+      "destination": "toolchain/tls_client_fixture.meh",
+      "sha256": "533e53453413594f03294795f4d96cf35285457b0dd9783c8caedba24883b6de",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_credentials_reject.meh",
+      "destination": "toolchain/tls_credentials_reject.meh",
+      "sha256": "8a34b1e9635d22d69257c00aa0b45462834cc186b78453232abec2c8de444891",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_early_data.meh",
+      "destination": "toolchain/tls_early_data.meh",
+      "sha256": "0c46f7ad7d9302705f3edfeb64a4cb36aba99b18f05315bcc61c28aa3a084e78",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_ecdsa_client_test.sh",
+      "destination": "toolchain/tls_ecdsa_client_test.sh",
+      "sha256": "215f7dcf5477c4e726f96aa174fed411fc00825b84659dc123c88101e899d388",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_ed25519_client_test.sh",
+      "destination": "toolchain/tls_ed25519_client_test.sh",
+      "sha256": "aa9c27a273c3f40afa87721a3dc55d665ee57a4273e864105e6326a458c5dfb3",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_http_proxy_demo.meh",
+      "destination": "toolchain/tls_http_proxy_demo.meh",
+      "sha256": "fc2be0fbe75185e5efd6ed8f87cf9bac6538ea06164d75d00d0e1a7e015917c5",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_http_proxy_demo_test.sh",
+      "destination": "toolchain/tls_http_proxy_demo_test.sh",
+      "sha256": "76c6376670fee45b7c97d03b8b641e68fea84a4aee7894a8e362c454703c7917",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_http_server_fixture.meh",
+      "destination": "toolchain/tls_http_server_fixture.meh",
+      "sha256": "ad07c40f55eaa77c367075fcb87de1cc4f19dabd01d72eca43c941da0a0476d7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_https.meh",
+      "destination": "toolchain/tls_https.meh",
+      "sha256": "b31c70d3e74daa3fd980e7789573a309df04fcf64836217b7114d679d71b5af4",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_platform_roots_test.sh",
+      "destination": "toolchain/tls_platform_roots_test.sh",
+      "sha256": "8c1b9f102492f15a2a6af7946a3c480d841129e4af45ce41b373b6fdae9cfcb5",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_policy_server.meh",
+      "destination": "toolchain/tls_policy_server.meh",
+      "sha256": "04609d363493fbede95120b8daa49dc91a2e13b68409472551b77db04055faec",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_policy_test.sh",
+      "destination": "toolchain/tls_policy_test.sh",
+      "sha256": "dc6f578d24f6ed6710498e78836ffa014259a911753bdb4fdf0f63c426e9c8e3",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_post_handshake.meh",
+      "destination": "toolchain/tls_post_handshake.meh",
+      "sha256": "bd78564c5a586d98f294b9acf3c445c3dde65668817598c39901f724131db31e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_pq_interop_test.sh",
+      "destination": "toolchain/tls_pq_interop_test.sh",
+      "sha256": "1b879700b8189fea723c4b2b864c9ae4a889e01c8f35e1a1a7dcc7fac6f7f9c3",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_public_hosts.meh",
+      "destination": "toolchain/tls_public_hosts.meh",
+      "sha256": "c82f909fb69f83421639469110f0bb0a70edc47f41435cf07c8f7c1898dae3d3",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_public_hosts_test.sh",
+      "destination": "toolchain/tls_public_hosts_test.sh",
+      "sha256": "8ac15afde2035a2b769acf1f5cede1dc314b2f9afc47e0ffff14973aaf4cb3b2",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_reject.meh",
+      "destination": "toolchain/tls_reject.meh",
+      "sha256": "4ffc73f76ac4442752b782991060d9302eb9955f476232ae5f16a63d6f71cd39",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_resumption_client.meh",
+      "destination": "toolchain/tls_resumption_client.meh",
+      "sha256": "d9559464369b6ceb1f681ac00d4275a64f00396bfa82baf6c7badec3c4356dbd",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_resumption_server.meh",
+      "destination": "toolchain/tls_resumption_server.meh",
+      "sha256": "cc0cd20b731a02cc6c1a58af0087e3df80b518ef7df6fea1ffd6870d857503d8",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_resumption_test.sh",
+      "destination": "toolchain/tls_resumption_test.sh",
+      "sha256": "22f386ea842d608f6f3a0b0c4d2cfd1443306994e6380ffe6b2ed7a2ccaca0bf",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_root_recovery_test.sh",
+      "destination": "toolchain/tls_root_recovery_test.sh",
+      "sha256": "34cc9b61ad5290771a015aa20bf1439318099c28d9b780e7bfd64edfddd8da11",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_server_fixture.meh",
+      "destination": "toolchain/tls_server_fixture.meh",
+      "sha256": "a53ed77a6a36f5a2fab12b948a3385c0c70d4716ea51f48b30fa09dfb507b89e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_session_ticket.meh",
+      "destination": "toolchain/tls_session_ticket.meh",
+      "sha256": "c8564590922d2924394db51766f976ba5bfae66f96550e088fa98ccc71447722",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_shutdown_timeout_test.sh",
+      "destination": "toolchain/tls_shutdown_timeout_test.sh",
+      "sha256": "5101a30c14783413cb11669423c2767fa5c9d2d3d201f4401fa2e1156ea7fb77",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_signing_policy.meh",
+      "destination": "toolchain/tls_signing_policy.meh",
+      "sha256": "9f73090d5cd860b614de1724c30fca2ba11b9138f9fce64171285c530dc211b7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_timing.meh",
+      "destination": "toolchain/tls_timing.meh",
+      "sha256": "e69c31331d0f343112639db6acbfbe80cd268b3862359e483a3953e5cbef6e36",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_timing_test.sh",
+      "destination": "toolchain/tls_timing_test.sh",
+      "sha256": "7f9819a3c0793e1eae3096c540fa904c7c449edee14f9ce73dc6244440089c90",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_truncated_handshake_test.sh",
+      "destination": "toolchain/tls_truncated_handshake_test.sh",
+      "sha256": "3c368bbcb955ff55b69d74e9b895dfabccddddbd08e1d98a5cee9849277dde34",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/tls_unsupported_cipher_test.sh",
+      "destination": "toolchain/tls_unsupported_cipher_test.sh",
+      "sha256": "94c79c326dc1448568fd444e5ac5b70914e69900d0b69f343e0f4db299e10a82",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/README.md",
+      "destination": "wycheproof/README.md",
+      "sha256": "b723cead82a87f56c3734648bc56c85aa0be5b8f090305ba94995705d75ad388",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/check-schema-closure.sh",
+      "destination": "wycheproof/check-schema-closure.sh",
+      "sha256": "4d776e3eca4eb88ff68e43a7ce70001766211147adcd210718c5f1b20d9edcb1",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/LICENSE",
+      "destination": "wycheproof/corpus/LICENSE",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/PROVENANCE",
+      "destination": "wycheproof/corpus/PROVENANCE",
+      "sha256": "d4771b0401f3755c225a36792c0c59dfdbbe4fbb7ab87c9292d6655d008ab8c7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/SHA256SUMS",
+      "destination": "wycheproof/corpus/SHA256SUMS",
+      "sha256": "7eeac03715a9f8b02c50be4c45e2cafc5c6d2f0a55dbf23f94ea9fbc8c1f4774",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/aead_test_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/aead_test_schema_v1.json",
+      "sha256": "6c530fa1dc0376d3d1f826112383959a791d169ed31012ead30625b33e829a62",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/common.json",
+      "destination": "wycheproof/corpus/schemas/common.json",
+      "sha256": "d4944d217b04451aab6853c2772c966297543a2791277d32a9b43131d59e0b7f",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/ecdsa_common.json",
+      "destination": "wycheproof/corpus/schemas/ecdsa_common.json",
+      "sha256": "4c8fb49419ccbd8bbeff7320c7997a5de1af5f1f2e5da055e65cdb3463164271",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/ecdsa_verify_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/ecdsa_verify_schema_v1.json",
+      "sha256": "f91d6b49a7a36d25b9f1fd0e1d7ee412f67ba6e6dd7e2bf77cd9b13fde5aea70",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/eddsa_verify_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/eddsa_verify_schema_v1.json",
+      "sha256": "f3e5678134d7b7331621206bf890912581971616df49c6f57d270e1625a62b24",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/hkdf_test_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/hkdf_test_schema_v1.json",
+      "sha256": "9b29b7c7290bd890106f46a0828ce8ea202bb8e5d986e8e3d16bfd0344c1ff55",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/json_web_crypto_common.json",
+      "destination": "wycheproof/corpus/schemas/json_web_crypto_common.json",
+      "sha256": "6f7893adaaf9c90a85568ef3188bfd249845c4bf7b8b39bcd78dd6b5fe020610",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mac_test_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/mac_test_schema_v1.json",
+      "sha256": "51737bc7ede2e7b315412ca96cc0f14bb5f2cf96ae38dfb74f93a6e77e7346b2",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mldsa_sign_common.json",
+      "destination": "wycheproof/corpus/schemas/mldsa_sign_common.json",
+      "sha256": "76272efcf5e1c88e3aaabeec2da799032f0400bab9a391e668309f15db8b3049",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mldsa_sign_noseed_schema.json",
+      "destination": "wycheproof/corpus/schemas/mldsa_sign_noseed_schema.json",
+      "sha256": "4e46492e6b9b31d7e24517130ca819e6ff8fafb8d5b360652661da15fe2bce1a",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mldsa_sign_seed_schema.json",
+      "destination": "wycheproof/corpus/schemas/mldsa_sign_seed_schema.json",
+      "sha256": "0e7f201f1ac3139099692895799a0fcd03cfff79b9f0afb1a15ff0e7ea2e3153",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mldsa_verify_schema.json",
+      "destination": "wycheproof/corpus/schemas/mldsa_verify_schema.json",
+      "sha256": "ba1ec0e610e1953c685c9021c5f522ae7053583985d93c88bea56b7587abb359",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mlkem_encaps_test_schema.json",
+      "destination": "wycheproof/corpus/schemas/mlkem_encaps_test_schema.json",
+      "sha256": "699f7f7d3c7e03a9deb26cf3c95d5ed6fac59bf849c0d58cb5b4b769a29cb791",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mlkem_keygen_seed_test_schema.json",
+      "destination": "wycheproof/corpus/schemas/mlkem_keygen_seed_test_schema.json",
+      "sha256": "5ed7ab2dd6971d5c885c5a4b72a3e7095bf3f9f30fbc0cd57a65f51856ad9090",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mlkem_semi_expanded_decaps_test_schema.json",
+      "destination": "wycheproof/corpus/schemas/mlkem_semi_expanded_decaps_test_schema.json",
+      "sha256": "b823bdd0b4e0c2928e24173c64548a54174e1cbb4e2cd28c2fb0f7e5fc3bf7d7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/mlkem_test_schema.json",
+      "destination": "wycheproof/corpus/schemas/mlkem_test_schema.json",
+      "sha256": "0b2fdc0906b37cc33442b04b3bb961f3c00de9d9489cd2748ee47021e9e266db",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/rsassa_pkcs1_verify_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/rsassa_pkcs1_verify_schema_v1.json",
+      "sha256": "b02f2469dc8c98b1ab2b35ffcad843a095b92f3ee7cb0e248af2954e3cb75a3e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/rsassa_pss_verify_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/rsassa_pss_verify_schema_v1.json",
+      "sha256": "74f46490696e5743f183bc0b53265e12581073b8af4118bd055162847f1b973b",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/rsassa_pss_with_parameters_verify_schema.json",
+      "destination": "wycheproof/corpus/schemas/rsassa_pss_with_parameters_verify_schema.json",
+      "sha256": "09fddf13a01bc4cfb2734b12f30b24cde415b6c23d136ff2d536c3c28617837c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/signatures_common.json",
+      "destination": "wycheproof/corpus/schemas/signatures_common.json",
+      "sha256": "f9a0d013c593a29a13aef262001d00d81e72f3f402bc4cfd2a5e81d499a5bed1",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/schemas/xdh_comp_schema_v1.json",
+      "destination": "wycheproof/corpus/schemas/xdh_comp_schema_v1.json",
+      "sha256": "c74d36378f66de24b1300a5b6b83f2db9a149b9a351aae64409371caa84ebf24",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/aes_gcm_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/aes_gcm_test.json",
+      "sha256": "985e5ecc172e181eaf49e89508b9470dcf478002eb7e8559c707eb42dc97dfe7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/chacha20_poly1305_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/chacha20_poly1305_test.json",
+      "sha256": "fe61d25f90e1bde4461d00eafe61049e5f29bd999f36b766df9cda90906ad53d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/ecdsa_secp256r1_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/ecdsa_secp256r1_sha256_test.json",
+      "sha256": "182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/ecdsa_secp256r1_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/ecdsa_secp256r1_sha512_test.json",
+      "sha256": "8e940baad7c6172c58c8f354b10366d307be43a3cb82a5880cb46686c3e8f858",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/ed25519_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/ed25519_test.json",
+      "sha256": "752d2ea7d7c6cf4736381b6cbacb61f8182b126ab7cd9b058f00c50084975536",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hkdf_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hkdf_sha256_test.json",
+      "sha256": "bb2b462a38b251cb52a2aede706d6d4b62b26864f4e80c95497507ddb07c5f1e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hkdf_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hkdf_sha384_test.json",
+      "sha256": "69ff6ea3657bb9c1b8cdffbbb4e7832353d08fd15c0d9997b03f7a6b180e3678",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hmac_sha224_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hmac_sha224_test.json",
+      "sha256": "9b3a2470fe5bc8aa2d3e55f19772dc1f88fda897863ed4eaa4d8536c244c320b",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hmac_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hmac_sha256_test.json",
+      "sha256": "2d201cfa61d1bf95e6f5d07d96634b4a348b31e8eaa277ad7c8d09677b7a743f",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hmac_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hmac_sha384_test.json",
+      "sha256": "28b9776e979dd755d852ca471043ea6cedce8b15f7a28abdf6ea9efd982b43c0",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/hmac_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/hmac_sha512_test.json",
+      "sha256": "b6c90477bdb4a6fc8ee3d1f7b2c0b69a8dfffab34718abaa6cabd71cc2ba1207",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_44_sign_noseed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_44_sign_noseed_test.json",
+      "sha256": "ee55e18b1944db496b2539d3884dfacc04a96db21bcec239063df5e4cd1ee6cb",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_44_sign_seed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_44_sign_seed_test.json",
+      "sha256": "b29b0dcca2e52c988e1b9c06f8b521889ffbaadfc6a9dbf52f0f0f8f4c5b6b92",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_44_verify_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_44_verify_test.json",
+      "sha256": "0ca1b5df4575263e29b31fae7569a3da41df9a3b6fee56720a992d0cd1153b68",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_65_sign_noseed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_65_sign_noseed_test.json",
+      "sha256": "8587a53e7e3ca20b006b661316b89c762acdecf3fa902746b01cbc09fe14130d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_65_sign_seed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_65_sign_seed_test.json",
+      "sha256": "d72e9c2f514c9f7490c33785ae0027d942ba2c45a9b8ebfc8fb1802b4913bf38",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_65_verify_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_65_verify_test.json",
+      "sha256": "49ac366d76115eab56b7116f10d06e288e6f23fe6cfb90b26bfb2d731a8d1e02",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_87_sign_noseed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_87_sign_noseed_test.json",
+      "sha256": "bd4c997f1fb90d985dbcca9a5ab52cef1f5c22d2cc0ba332d8dbe68703a5b40d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_87_sign_seed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_87_sign_seed_test.json",
+      "sha256": "e83c292318134faa6af777e86c619c4643e2705dba91dfa5adcd1fddfd4f40ce",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mldsa_87_verify_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mldsa_87_verify_test.json",
+      "sha256": "e9e04216d4217265a5affba2568476d35742dbd8ffc9d4c23b3441334a08a224",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_1024_encaps_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_1024_encaps_test.json",
+      "sha256": "da41e8daf57e40a6b334a722e3f56067817352f5583fdb2434da1a2cd611358e",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_1024_keygen_seed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_1024_keygen_seed_test.json",
+      "sha256": "cd9241bf5d65a78e005866ea2c660615c17f50caa9afc2b96fd1573cc65617b5",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_1024_semi_expanded_decaps_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_1024_semi_expanded_decaps_test.json",
+      "sha256": "a4a7c88152df3d8d4b3f33aad584167dfaff67195cfde08aac4b981030b4d05c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_1024_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_1024_test.json",
+      "sha256": "17c5b764d78c05522f1980fcb41d82add573f11de5d13004ae0b83bf46d9c43a",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_768_encaps_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_768_encaps_test.json",
+      "sha256": "9d4381f94c40853bba430245b94968b7390d9175aacd9f1ae4e250a71c78b713",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_768_keygen_seed_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_768_keygen_seed_test.json",
+      "sha256": "fde5abe284396f4cb3c4610b90d680f0b57782e94c3365c97aee59e24881ebe4",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_768_semi_expanded_decaps_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_768_semi_expanded_decaps_test.json",
+      "sha256": "e4438ab7d4dd7b6ace7165e45aeed4403082f981f86300c8369f69d3d071060a",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/mlkem_768_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/mlkem_768_test.json",
+      "sha256": "c59c067ae794c343df575dd90f6f7458f51881b11a22d6e9d8677c8d9ee21e90",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_0_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_0_params_test.json",
+      "sha256": "3c3cc9f83b8fc16d6234468cbef249b118728e5763ce92eb43e5b7f1b50991d9",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_0_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_0_test.json",
+      "sha256": "b22a8d9a2e7e47f681d0ff1d1a55455daaf325d989c64ad005f848bd50b9b4c0",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_32_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_32_params_test.json",
+      "sha256": "d22d10a3ac770f8318a590a0ef1e41dd9b00538f57f6c446ce658e99528f89c9",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_32_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha256_mgf1_32_test.json",
+      "sha256": "7f6efafc160f4816b96cbf1c12188a31051d7e3f001e27505d9edb5f2a0e325c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha384_mgf1_48_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha384_mgf1_48_test.json",
+      "sha256": "66d464778b0b2f683a1d1a20e94f77e9472b8cc393b45f423fa08a48e677063c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha512_mgf1sha256_32_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_2048_sha512_mgf1sha256_32_params_test.json",
+      "sha256": "842aeb908eeb6c2a9c384cbc2d9179aa6e8d31052ba3e5835795e512693e9929",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_3072_sha256_mgf1_32_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_3072_sha256_mgf1_32_params_test.json",
+      "sha256": "29680dac6b482c0aaaae9829ef62c4a28a659266ab7be7e858e2b6f1496ba01b",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_3072_sha256_mgf1_32_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_3072_sha256_mgf1_32_test.json",
+      "sha256": "cca48433e6d1accb57f65b3396c4f4dd93c776467101c3f0948e74c283fd4749",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha256_mgf1_32_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha256_mgf1_32_test.json",
+      "sha256": "e627cbf5139a01e0a446c4fe15911f6268224fdd3ef4a1eb714b3942b5686410",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha384_mgf1_48_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha384_mgf1_48_test.json",
+      "sha256": "d632649a7630f7c267eda576714ca11cf0ff068d6622f576b8701f923c112577",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_32_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_32_params_test.json",
+      "sha256": "441cb394da0dd37998758014de859644db276611992f057423ac7a1c90013f06",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_32_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_32_test.json",
+      "sha256": "af1e1c1c593edf91be3e9880927231d57f9df082f2d8caec2a61d9874ade101f",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_64_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_64_params_test.json",
+      "sha256": "bcac95454269a5599ae9de4e5f595a985b59471a1a32ec7fdfc50b8b129eb2cc",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_64_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_4096_sha512_mgf1_64_test.json",
+      "sha256": "c93ceaa56a190c9fd4707441c5c6a75839f108202d88aec891697f9623042547",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_misc_params_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_misc_params_test.json",
+      "sha256": "02c876f0170b5fc1251a9221b290667b87673f6ae75c8dfd6878158107f537ef",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_pss_misc_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_pss_misc_test.json",
+      "sha256": "1fac515f67fea8ccbf44ea08fde2de00cd76169f774a54ce2994c9963c31e84f",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha224_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha224_test.json",
+      "sha256": "81b9da6e58f8a55ccc02b96f64a1d84d93100b9767dddbc906cee52d4c7daeac",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha256_test.json",
+      "sha256": "94a917b01ff50fb874cfc05bf29b4af44868d944a6558201cf18380da93fb393",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha384_test.json",
+      "sha256": "c571c105d261c0ff588a2888a529f152563fb3b77894b7620d4e4f8f934f2c1d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_2048_sha512_test.json",
+      "sha256": "16ea24b039905d054bdb6004f5fd179374e150b7b6d73a7ba654b6d00eab12ef",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha256_test.json",
+      "sha256": "0f5f18cabfaad3e2792e82f7e9882f8999049b456714de924b8a5e202f61ca43",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha384_test.json",
+      "sha256": "73499ee649d8fb703b3f0f455fa36f7682fde677c590a736958ebce05ab27dae",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_3072_sha512_test.json",
+      "sha256": "09aa3336fdb7be216180ce944ca7b2a052e1de38c210435c19506327d4a36ebd",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha256_test.json",
+      "sha256": "957aca128e30bd02c8982f8ca482d6521d16683f4bbc3f193cdfd4c8f04bc667",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha384_test.json",
+      "sha256": "bc26f16b9fc9a90628864d3d1111ef48a4bd00b9d4870bfab88ff326e309e073",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_4096_sha512_test.json",
+      "sha256": "9d6e67b1eb0d7040db411835238efd20e9302399a258bdff82de3f38e0f2855a",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha256_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha256_test.json",
+      "sha256": "86df4075b4ce5954726abfa00cc19ebe8b608d6d99094d5e123d6a3a86568bd9",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha384_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha384_test.json",
+      "sha256": "382c2795790021798099bc8e94d0f078ef1f78787f5c7a87aaa25b5556efacff",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha512_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/rsa_signature_8192_sha512_test.json",
+      "sha256": "c9e5463742d192b5ff1108538841d4d302fd799604a051d09db5f496f2f851f7",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/corpus/testvectors_v1/x25519_test.json",
+      "destination": "wycheproof/corpus/testvectors_v1/x25519_test.json",
+      "sha256": "35c3f5231cf25cc640b524d403461deee9e49441d5d915a3a25b2c8ff5adbe7d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/run.sh",
+      "destination": "wycheproof/run.sh",
+      "sha256": "29ee75c8458109fc07e7d3ac5373304d14178f26ee6a592c6bec45457ce60dd1",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/runner.meh",
+      "destination": "wycheproof/runner.meh",
+      "sha256": "d3c1157d843b5448728bdc26f598df609313a2407bbbdd2dcb1be7005182752d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/schemas.txt",
+      "destination": "wycheproof/schemas.txt",
+      "sha256": "db32a0e8b2f2062e33140138198072567801a3c09caab9eaf7b0d2b953ac9feb",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/smoke.txt",
+      "destination": "wycheproof/smoke.txt",
+      "sha256": "e3f3843e92b91f02814da905cfe7a0d42b7b6cb30eb63eac41fae0bf23a1b1eb",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/update.sh",
+      "destination": "wycheproof/update.sh",
+      "sha256": "7de47ead36eb7b735feb0b5778037a17b7dabc710a1146505f21b46deba04b75",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/wycheproof/vectors.txt",
+      "destination": "wycheproof/vectors.txt",
+      "sha256": "b8a71c0e92b8be8be41a1b2d6fa3c1625f70f3d842953838ba607a3a276e184c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/crypto/fixtures/aes/fixture.meh",
+      "destination": "crypto/fixtures/aes/fixture.meh",
+      "sha256": "75e40eb0741f83d0d95b3e6b1a5b012b41d17c41b075db0913ea1625fa577d1d",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/crypto/fixtures/aes/generate.rb",
+      "destination": "crypto/fixtures/aes/generate.rb",
+      "sha256": "e3e0b9b28734645abd64cc59ab13b06a752fb0f00bf1c406f1629b6a347faacc",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/aes_api_test.sh",
+      "destination": "toolchain/aes_api_test.sh",
+      "sha256": "42c7a463079e8e858f2788d4136eb0a519ce920cb8c07454cd43e98f9be41513",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/aes_native_test.sh",
+      "destination": "toolchain/aes_native_test.sh",
+      "sha256": "182b774297e9c8a61579c1957463a3df384e03c2fdf27131ac56e84c60817c1c",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/bsd_smoke_test.sh",
+      "destination": "toolchain/bsd_smoke_test.sh",
+      "sha256": "b61390355d0b6a689f024e729c5fedd37d441473bf09448c9d7be9ca9e87e66d",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/build_freebsd_arm64_image_test.sh",
+      "destination": "toolchain/build_freebsd_arm64_image_test.sh",
+      "sha256": "489c7e6ce2581545ac3635dc3755f68bad0517127500fea2c66b11e7761c03f1",
+      "mode": "0755",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/bsd_bench.meh",
+      "destination": "toolchain/bsd_bench.meh",
+      "sha256": "9b76952ad8e59d3daff1cf458cc780889c9051dd91d7c85fa5b8f9f8225d37f3",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/bsd_https_fetch.meh",
+      "destination": "toolchain/bsd_https_fetch.meh",
+      "sha256": "59b5ef45bc73a193f44172e86ba2278f28af0432f55a86a04c3f36d50e7cf133",
+      "mode": "0644",
+      "symlink": null
+    },
+    {
+      "source": "tests/toolchain/http_remote.meh",
+      "destination": "toolchain/http_remote.meh",
+      "sha256": "73296c1cce94c7e50b5707905559893e44c1421ab6b4aea78a2ed5c28306ab03",
+      "mode": "0644",
+      "symlink": null
+    }
+  ]
+}

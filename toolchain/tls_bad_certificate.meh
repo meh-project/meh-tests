@@ -1,0 +1,33 @@
+// One-shot TLS 1.3 client rejection fixture for certificate and hostname checks.
+@inc os
+@inc tls
+@inc crypto
+
+fn readDER(path:string) []byte, error
+{
+	file, e = os.Open(path, "r")
+	if e != nil { ret bytes(0), e }
+	data = bytes(65536)
+	n, e = file.read(data)
+	file.close()
+	if e != nil { ret bytes(0), e }
+	data = data[0:n]
+	ret data, nil
+}
+
+fn main()
+{
+	ca, e = readDER(os.Envstr("MEH_TLS_CA_DER", ""))
+	if e != nil { println("ca read failed"); exit(1) }
+	store = crypto.NewTrustStore()
+	e = store.AddDER(ca)
+	if e != nil { println("ca parse failed"); exit(1) }
+	connection, e = tls.TlsDialWithALPN(os.Envstr("MEH_TLS_HOST", "localhost"), os.Envint("MEH_TLS_SERVER_PORT", 18443), 5, new([]string), store)
+	if e == nil
+	{
+		connection.close()
+		println("bad certificate accepted")
+		exit(1)
+	}
+	println("bad certificate rejected")
+}

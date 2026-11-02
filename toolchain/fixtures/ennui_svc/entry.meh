@@ -1,0 +1,15 @@
+@mod main
+@inc ./ennui
+@asm none/arm64 "boot.s"
+
+@unsafe
+fn Entry(startup:uint64)
+{
+	heap, status = ennui.HeapOpen()
+	if status != 0 { ennui.Exit(uint64(1)) }
+	first, allocStatus = ennui.HeapAlloc(heap, uint64(64))
+	if allocStatus != 0 or first == 0 { ennui.Exit(uint64(2)) }
+	rawStore64(first, 0, 42)
+	if ennui.HeapClose(heap) != 0 { ennui.Exit(uint64(3)) }
+	ennui.Exit(uint64(42))
+}

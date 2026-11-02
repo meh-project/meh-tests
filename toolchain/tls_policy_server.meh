@@ -1,0 +1,36 @@
+@inc tls
+@inc crypto
+@inc os
+
+fn main()
+{
+	cert, e = os.ReadfileBytes(os.Envstr("MEH_TLS_CERT_DER", ""))
+	if e != nil { eprintln(e.str()); exit(1) }
+	key, e = os.ReadfileBytes(os.Envstr("MEH_TLS_KEY_DER", ""))
+	if e != nil { eprintln(e.str()); exit(1) }
+	credentials, e = tls.NewTlsCredentialsFromDER([cert], key)
+	if e != nil { eprintln(e.str()); exit(1) }
+	config = new tls.TlsServerConfig(credentials)
+	if config.handshakeTimeout != 30 { eprintln("unexpected default deadline"); exit(1) }
+	seconds = os.Envint("MEH_TLS_TIMEOUT", 30)
+	if seconds != 30 { config.HandshakeTimeout(seconds) }
+	policy = os.Envstr("MEH_TLS_POLICY", "none")
+	if policy == "require" { config.RequireClientCertificate() }
+	if policy == "request" { config.RequestClientCertificate() }
+	if policy == "post" { config.EnablePostHandshakeAuthentication() }
+	listener, e = tls.ListenTLS("127.0.0.1", os.Envint("MEH_TLS_SERVER_PORT", 19820), 4, config)
+	if e != nil { eprintln(e.str()); exit(1) }
+	println("ready")
+	started = clock()
+	conn, e = listener.Accept()
+	listener.Close()
+	if e == nil
+	{
+		if conn.conn.deadlineMillis != 0 { eprintln("handshake deadline leaked into application I/O"); exit(1) }
+		conn.close()
+		if os.Envbool("MEH_TLS_EXPECT_ACCEPT", false) { println("accepted"); ret }
+		eprintln("unexpected handshake success"); exit(1)
+	}
+	if os.Envbool("MEH_TLS_EXPECT_ACCEPT", false) { eprintln(e.str()); exit(1) }
+	println("rejected after {} ms: {}", clock() - started, e.str())
+}

@@ -1,0 +1,29 @@
+// Public HTTPS timing fixture: a verified handshake must not be dominated by
+// CPU, so a certificate chain with an RSA and an ECDSA link stays fast.
+@inc os
+@inc http
+
+fn main()
+{
+	url = os.Envstr("MEH_TLS_TIMING_URL", "https://grimdork.net/redact/syntax/manifest.json")
+	limit = os.Envint("MEH_TLS_TIMING_MS", 3000)
+	start = clock()
+	body, e = http.Get(url)
+	elapsed = clock() - start
+	if e != nil
+	{
+		println("tls timing fetch failed after {}ms: {}", elapsed, e)
+		exit(1)
+	}
+	if len(body) == 0
+	{
+		println("tls timing fetch returned an empty body")
+		exit(1)
+	}
+	if elapsed > limit
+	{
+		println("tls timing too slow: {}ms (limit {}ms)", elapsed, limit)
+		exit(1)
+	}
+	println("tls timing ok: {}ms ({} bytes)", elapsed, len(body))
+}

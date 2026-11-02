@@ -1,0 +1,59 @@
+@inc crypto
+@inc os
+@inc http
+@dot http
+@inc tls
+
+fn readFile(path:string) []byte, error
+{
+	file, e = os.Open(path, "r")
+	if e != nil { ret bytes(0), e }
+	data = bytes(65536)
+	n, e = file.read(data)
+	file.close()
+	if e != nil { ret bytes(0), e }
+	data = data[0:n]
+	ret data, nil
+}
+
+fn tlsHTTPHandler(writer:http.ResponseWriter, request:http.Request) error
+{
+	writer.Header("content-type", "text/plain")
+	match writer.WriteString("tls http ok")
+	{
+		Err(e): ret e
+		OK(n): ret nil
+	}
+}
+
+fn main()
+{
+	certificate, e = readFile(os.Envstr("MEH_TLS_CERT_DER", ""))
+	if e != nil { println("certificate read failed"); exit(1) }
+	privateKey, e = readFile(os.Envstr("MEH_TLS_KEY_DER", ""))
+	if e != nil { println("key read failed"); exit(1) }
+	chain = new([][]byte)
+	append(chain, certificate)
+	credentials, e = tls.NewTlsCredentialsFromDER(chain, privateKey)
+	if e != nil { println("credentials rejected"); exit(1) }
+	config = new tls.TlsServerConfig(credentials)
+	protocol = os.Envstr("MEH_TLS_ALPN", "")
+	if protocol != "" { config.ALPN([protocol]) }
+	config.HandshakeTimeout(os.Envint("MEH_TLS_TIMEOUT", 20))
+	port = os.Envint("MEH_TLS_SERVER_PORT", 18443)
+	listener, e = tls.ListenTLS("127.0.0.1", port, 8, config)
+	if e != nil { println("listen failed"); exit(1) }
+	readyPath = os.Envstr("MEH_TLS_READY_FILE", "")
+	if readyPath != ""
+	{
+		ready, re = os.Create(readyPath, 0o600)
+		if re != nil { listener.Close(); println("ready file failed"); exit(1) }
+		_, re = ready.writeStr(port.str())
+		closeError = ready.close()
+		if re != nil or closeError != nil { listener.Close(); println("ready file failed"); exit(1) }
+	}
+	println("ready: " + port.str())
+	e = http.ServeTLS(listener, tlsHTTPHandler)
+	listener.Close()
+	if e != nil { println("serve failed: " + e.str()); exit(1) }
+}

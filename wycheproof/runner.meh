@@ -1,0 +1,451 @@
+@inc crypto
+@inc json
+@inc os
+
+class AuditOutcome
+{
+	accepted:bool
+	exact:bool
+	malformed:bool
+	fn init(accepted:bool, exact:bool, malformed:bool)
+	{
+		self.accepted = accepted
+		self.exact = exact
+		self.malformed = malformed
+	}
+}
+
+fn outcome(accepted:bool, exact:bool) AuditOutcome { ret new AuditOutcome(accepted, exact, false) }
+fn malformed() AuditOutcome { ret new AuditOutcome(false, false, true) }
+
+fn hexNibble(value:byte) int64
+{
+	if value >= 48 and value <= 57 { ret int(value) - 48 }
+	if value >= 65 and value <= 70 { ret int(value) - 55 }
+	if value >= 97 and value <= 102 { ret int(value) - 87 }
+	ret -1
+}
+
+fn byteValue(value:int64) byte
+{
+	for candidate:byte = 0; candidate < 255; candidate += 1
+	{
+		if int(candidate) == value { ret candidate }
+	}
+	ret 255
+}
+
+fn decodeHex(value:json.JsonValue) []byte, error
+{
+	if !value.IsString() { ret bytes(0), error("expected hexadecimal string") }
+	data = strbytes(value.Str())
+	if len(data) % 2 != 0 { ret bytes(0), error("odd hexadecimal string") }
+	out = bytes(len(data) / 2)
+	for i = 0; i < len(out); i += 1
+	{
+		hi = hexNibble(data[i * 2]); lo = hexNibble(data[i * 2 + 1])
+		if hi < 0 or lo < 0 { ret bytes(0), error("invalid hexadecimal string") }
+		out[i] = byteValue((hi << 4) | lo)
+	}
+	ret out, nil
+}
+
+fn optionalHex(value:json.JsonValue, name:string) []byte, error
+{
+	field = value.Get(name)
+	if field.IsNull() { ret bytes(0), nil }
+	data, e = decodeHex(field)
+	ret data, e
+}
+
+fn equal(a:[]byte, b:[]byte) bool { ret crypto.ConstantTimeEqual(a, b) }
+
+fn joined(a:[]byte, b:[]byte) []byte
+{
+	out = bytes(len(a) + len(b))
+	for i = 0; i < len(a); i += 1 { out[i] = a[i] }
+	for i = 0; i < len(b); i += 1 { out[len(a) + i] = b[i] }
+	ret out
+}
+
+fn hashBits(name:string) int64
+{
+	if name == "SHA-224" { ret 224 }
+	if name == "SHA-256" { ret 256 }
+	if name == "SHA-384" { ret 384 }
+	if name == "SHA-512" { ret 512 }
+	ret 0
+}
+
+fn digest(message:[]byte, bits:int64) []byte
+{
+	if bits == 224 { ret crypto.SHA224(message) }
+	if bits == 256 { ret crypto.SHA256(message) }
+	if bits == 384 { ret crypto.SHA384(message) }
+	if bits == 512 { ret crypto.SHA512(message) }
+	ret bytes(0)
+}
+
+fn hasFlag(test:json.JsonValue, wanted:string) bool
+{
+	flags = test.Get("flags")
+	if !flags.IsArray() { ret false }
+	for i = 0; i < flags.Len(); i += 1
+	{
+		if flags.At(i).IsString() and flags.At(i).Str() == wanted { ret true }
+	}
+	ret false
+}
+
+fn runAead(algorithm:string, test:json.JsonValue) AuditOutcome
+{
+	key, e1 = decodeHex(test.Get("key")); iv, e2 = decodeHex(test.Get("iv"))
+	aad, e3 = decodeHex(test.Get("aad")); msg, e4 = decodeHex(test.Get("msg"))
+	ct, e5 = decodeHex(test.Get("ct")); tag, e6 = decodeHex(test.Get("tag"))
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or e5 != nil or e6 != nil { ret malformed() }
+	sealed = joined(ct, tag)
+	if algorithm == "AES-GCM"
+	{
+		opened, e = crypto.AESGCMOpen(key, iv, aad, sealed)
+		if e != nil { ret outcome(false, false) }
+		generated = crypto.AESGCMSeal(key, iv, aad, msg)
+		ret outcome(true, equal(opened, msg) and equal(generated, sealed))
+	}
+	opened, e = crypto.ChaCha20Poly1305Open(key, iv, aad, sealed)
+	if e != nil { ret outcome(false, false) }
+	generated = crypto.ChaCha20Poly1305Seal(key, iv, aad, msg)
+	ret outcome(true, equal(opened, msg) and equal(generated, sealed))
+}
+
+fn runHmac(algorithm:string, test:json.JsonValue) AuditOutcome
+{
+	key, e1 = decodeHex(test.Get("key")); msg, e2 = decodeHex(test.Get("msg")); tag, e3 = decodeHex(test.Get("tag"))
+	if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+	verified = false
+	if algorithm == "HMACSHA224" { verified = crypto.HMACSHA224Verify(key, msg, tag) }
+	else if algorithm == "HMACSHA256" { verified = crypto.HMACSHA256Verify(key, msg, tag) }
+	else if algorithm == "HMACSHA384" { verified = crypto.HMACSHA384Verify(key, msg, tag) }
+	else if algorithm == "HMACSHA512" { verified = crypto.HMACSHA512Verify(key, msg, tag) }
+	else { ret malformed() }
+	ret outcome(verified, verified)
+}
+
+fn runHkdf(algorithm:string, test:json.JsonValue) AuditOutcome
+{
+	salt, e1 = decodeHex(test.Get("salt")); ikm, e2 = decodeHex(test.Get("ikm"))
+	info, e3 = decodeHex(test.Get("info")); expected, e4 = decodeHex(test.Get("okm"))
+	sizeValue = test.Get("size")
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or !sizeValue.IsNumber() { ret malformed() }
+	size = int(sizeValue.Num())
+	actual = bytes(0)
+	e:error = nil
+	if algorithm == "HKDF-SHA-256" { actual, e = crypto.HKDF(salt, ikm, info, size) }
+	else { actual, e = crypto.HKDFSHA384(salt, ikm, info, size) }
+	if e != nil { ret outcome(false, false) }
+	ret outcome(true, equal(actual, expected))
+}
+
+fn runEcdsa(group:json.JsonValue, test:json.JsonValue) AuditOutcome
+{
+	public, e1 = decodeHex(group.Get("publicKey").Get("uncompressed"))
+	message, e2 = decodeHex(test.Get("msg")); signature, e3 = decodeHex(test.Get("sig"))
+	sha = group.Get("sha")
+	if e1 != nil or e2 != nil or e3 != nil or !sha.IsString() { ret malformed() }
+	key, e = crypto.NewECDSAPublicKey(public)
+	if e != nil { ret outcome(false, false) }
+	bits = hashBits(sha.Str()); hashed = digest(message, bits)
+	verified = false
+	if bits == 256 { verified = crypto.ECDSAVerifySHA256(key, hashed, signature) }
+	else if bits == 512 { verified = crypto.ECDSAVerifySHA512(key, hashed, signature) }
+	else { ret malformed() }
+	ret outcome(verified, verified)
+}
+
+fn runEd25519(group:json.JsonValue, test:json.JsonValue) AuditOutcome
+{
+	public, e1 = decodeHex(group.Get("publicKey").Get("pk")); message, e2 = decodeHex(test.Get("msg")); signature, e3 = decodeHex(test.Get("sig"))
+	if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+	key, e = crypto.NewEd25519PublicKey(public)
+	if e != nil { ret outcome(false, false) }
+	verified = crypto.Ed25519Verify(key, message, signature)
+	ret outcome(verified, verified)
+}
+
+fn runX25519(test:json.JsonValue) AuditOutcome
+{
+	privateKey, e1 = decodeHex(test.Get("private")); publicKey, e2 = decodeHex(test.Get("public")); expected, e3 = decodeHex(test.Get("shared"))
+	if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+	shared, e = crypto.X25519Shared(privateKey, publicKey)
+	if e != nil { ret outcome(false, false) }
+	ret outcome(true, equal(shared, expected))
+}
+
+fn runRsa(group:json.JsonValue, test:json.JsonValue, pss:bool) AuditOutcome
+{
+	keyValue = group.Get("publicKey")
+	modulus, e1 = decodeHex(keyValue.Get("modulus")); exponent, e2 = decodeHex(keyValue.Get("publicExponent"))
+	message, e3 = decodeHex(test.Get("msg")); signature, e4 = decodeHex(test.Get("sig"))
+	sha = group.Get("sha")
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or !sha.IsString() { ret malformed() }
+	key, e = crypto.NewRSAPublicKey(modulus, exponent)
+	if e != nil { ret outcome(false, false) }
+	bits = hashBits(sha.Str()); hashed = digest(message, bits)
+	verified = false
+	if pss
+	{
+		mgf = group.Get("mgfSha"); salt = group.Get("sLen")
+		if !mgf.IsString() or !salt.IsNumber() { ret malformed() }
+		mgfBits = hashBits(mgf.Str())
+		if bits == 0 or mgfBits == 0 { ret outcome(false, false) }
+		verified = crypto.RSAVerifyPSS(key, hashed, signature, bits, mgfBits, int(salt.Num()))
+	}
+	else if bits == 224 { verified = crypto.RSAVerifySHA224(key, hashed, signature) }
+	else if bits == 256 { verified = crypto.RSAVerifySHA256(key, hashed, signature) }
+	else if bits == 384 { verified = crypto.RSAVerifySHA384(key, hashed, signature) }
+	else if bits == 512 { verified = crypto.RSAVerifySHA512(key, hashed, signature) }
+	else { ret malformed() }
+	ret outcome(verified, verified)
+}
+
+fn runKem768(schema:string, test:json.JsonValue) AuditOutcome
+{
+	if schema == "mlkem_keygen_seed_test_schema.json"
+	{
+		seed, e1 = decodeHex(test.Get("seed")); ek, e2 = decodeHex(test.Get("ek")); dk, e3 = decodeHex(test.Get("dk"))
+		if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+		pair, e = crypto.MLKEM768KeyGen(seed)
+		if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(pair.publicKey.encoded, ek) and equal(pair.privateKey.encoded, dk))
+	}
+	if schema == "mlkem_encaps_test_schema.json"
+	{
+		ek, e1 = decodeHex(test.Get("ek")); coins, e2 = decodeHex(test.Get("m")); expectedC, e3 = decodeHex(test.Get("c")); expectedK, e4 = decodeHex(test.Get("K"))
+		if e1 != nil or e2 != nil or e3 != nil or e4 != nil { ret malformed() }
+		key, e = crypto.MLKEM768PublicKeyFromBytes(ek); if e != nil { ret outcome(false, false) }
+		ciphertext, shared, e = crypto.MLKEM768Encapsulate(key, coins); if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(ciphertext, expectedC) and equal(shared, expectedK))
+	}
+	if schema == "mlkem_semi_expanded_decaps_test_schema.json"
+	{
+		dk, e1 = decodeHex(test.Get("dk")); ciphertext, e2 = decodeHex(test.Get("c")); expected, e3 = optionalHex(test, "K")
+		if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+		key, e = crypto.MLKEM768PrivateKeyFromBytes(dk); if e != nil { ret outcome(false, false) }
+		shared, e = crypto.MLKEM768Decapsulate(key, ciphertext); if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(shared, expected))
+	}
+	seed, e1 = decodeHex(test.Get("seed")); ciphertext, e2 = decodeHex(test.Get("c")); expected, e3 = decodeHex(test.Get("K"))
+	if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+	pair, e = crypto.MLKEM768KeyGen(seed); if e != nil { ret outcome(false, false) }
+	shared, e = crypto.MLKEM768Decapsulate(pair.privateKey, ciphertext); if e != nil { ret outcome(false, false) }
+	ret outcome(true, equal(shared, expected))
+}
+
+fn runKem1024(schema:string, test:json.JsonValue) AuditOutcome
+{
+	if schema == "mlkem_keygen_seed_test_schema.json"
+	{
+		seed, e1 = decodeHex(test.Get("seed")); ek, e2 = decodeHex(test.Get("ek")); dk, e3 = decodeHex(test.Get("dk"))
+		if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+		pair, e = crypto.MLKEM1024KeyGen(seed); if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(pair.publicKey.encoded, ek) and equal(pair.privateKey.encoded, dk))
+	}
+	if schema == "mlkem_encaps_test_schema.json"
+	{
+		ek, e1 = decodeHex(test.Get("ek")); coins, e2 = decodeHex(test.Get("m")); expectedC, e3 = decodeHex(test.Get("c")); expectedK, e4 = decodeHex(test.Get("K"))
+		if e1 != nil or e2 != nil or e3 != nil or e4 != nil { ret malformed() }
+		key, e = crypto.MLKEM1024PublicKeyFromBytes(ek); if e != nil { ret outcome(false, false) }
+		ciphertext, shared, e = crypto.MLKEM1024Encapsulate(key, coins); if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(ciphertext, expectedC) and equal(shared, expectedK))
+	}
+	if schema == "mlkem_semi_expanded_decaps_test_schema.json"
+	{
+		dk, e1 = decodeHex(test.Get("dk")); ciphertext, e2 = decodeHex(test.Get("c")); expected, e3 = optionalHex(test, "K")
+		if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+		key, e = crypto.MLKEM1024PrivateKeyFromBytes(dk); if e != nil { ret outcome(false, false) }
+		shared, e = crypto.MLKEM1024Decapsulate(key, ciphertext); if e != nil { ret outcome(false, false) }
+		ret outcome(true, equal(shared, expected))
+	}
+	seed, e1 = decodeHex(test.Get("seed")); ciphertext, e2 = decodeHex(test.Get("c")); expected, e3 = decodeHex(test.Get("K"))
+	if e1 != nil or e2 != nil or e3 != nil { ret malformed() }
+	pair, e = crypto.MLKEM1024KeyGen(seed); if e != nil { ret outcome(false, false) }
+	shared, e = crypto.MLKEM1024Decapsulate(pair.privateKey, ciphertext); if e != nil { ret outcome(false, false) }
+	ret outcome(true, equal(shared, expected))
+}
+
+fn runDsa44(group:json.JsonValue, test:json.JsonValue, schema:string) AuditOutcome
+{
+	message, e1 = optionalHex(test, "msg"); context, e2 = optionalHex(test, "ctx"); mu, e3 = optionalHex(test, "mu"); signature, e4 = decodeHex(test.Get("sig")); randomness, e5 = optionalHex(test, "rnd")
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or e5 != nil { ret malformed() }
+	if len(randomness) == 0 { randomness = bytes(32) }
+	if schema == "mldsa_verify_schema.json"
+	{
+		public, pe = decodeHex(group.Get("publicKey")); if pe != nil { ret malformed() }
+		key, e = crypto.MLDSA44PublicKeyFromBytes(public); if e != nil { ret outcome(false, false) }
+		verified = crypto.MLDSA44VerifyWithContext(key, message, context, signature)
+		ret outcome(verified, verified)
+	}
+	if schema == "mldsa_sign_seed_schema.json"
+	{
+		seed, se = decodeHex(group.Get("privateSeed")); if se != nil { ret malformed() }
+		pair, e = crypto.MLDSA44KeyGen(seed); if e != nil { ret outcome(false, false) }
+		actual = bytes(0); signError:error = nil
+		if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA44SignInternal(pair.privateKey, mu, randomness) }
+		else { actual, signError = crypto.MLDSA44SignWithContext(pair.privateKey, message, context, randomness) }
+		if signError != nil { ret outcome(false, false) }
+		ret outcome(true, equal(actual, signature))
+	}
+	private, pe = decodeHex(group.Get("privateKey")); if pe != nil { ret malformed() }
+	key, e = crypto.MLDSA44PrivateKeyFromBytes(private); if e != nil { ret outcome(false, false) }
+	actual = bytes(0); signError:error = nil
+	if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA44SignInternal(key, mu, randomness) }
+	else { actual, signError = crypto.MLDSA44SignWithContext(key, message, context, randomness) }
+	if signError != nil { ret outcome(false, false) }
+	ret outcome(true, equal(actual, signature))
+}
+
+fn runDsa65(group:json.JsonValue, test:json.JsonValue, schema:string) AuditOutcome
+{
+	message, e1 = optionalHex(test, "msg"); context, e2 = optionalHex(test, "ctx"); mu, e3 = optionalHex(test, "mu"); signature, e4 = decodeHex(test.Get("sig")); randomness, e5 = optionalHex(test, "rnd")
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or e5 != nil { ret malformed() }
+	if len(randomness) == 0 { randomness = bytes(32) }
+	if schema == "mldsa_verify_schema.json"
+	{
+		public, pe = decodeHex(group.Get("publicKey")); if pe != nil { ret malformed() }
+		key, e = crypto.MLDSA65PublicKeyFromBytes(public); if e != nil { ret outcome(false, false) }
+		verified = crypto.MLDSA65VerifyWithContext(key, message, context, signature); ret outcome(verified, verified)
+	}
+	if schema == "mldsa_sign_seed_schema.json"
+	{
+		seed, se = decodeHex(group.Get("privateSeed")); if se != nil { ret malformed() }
+		pair, e = crypto.MLDSA65KeyGen(seed); if e != nil { ret outcome(false, false) }
+		actual = bytes(0); signError:error = nil
+		if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA65SignInternal(pair.privateKey, mu, randomness) }
+		else { actual, signError = crypto.MLDSA65SignWithContext(pair.privateKey, message, context, randomness) }
+		if signError != nil { ret outcome(false, false) }; ret outcome(true, equal(actual, signature))
+	}
+	private, pe = decodeHex(group.Get("privateKey")); if pe != nil { ret malformed() }
+	key, e = crypto.MLDSA65PrivateKeyFromBytes(private); if e != nil { ret outcome(false, false) }
+	actual = bytes(0); signError:error = nil
+	if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA65SignInternal(key, mu, randomness) }
+	else { actual, signError = crypto.MLDSA65SignWithContext(key, message, context, randomness) }
+	if signError != nil { ret outcome(false, false) }; ret outcome(true, equal(actual, signature))
+}
+
+fn runDsa87(group:json.JsonValue, test:json.JsonValue, schema:string) AuditOutcome
+{
+	message, e1 = optionalHex(test, "msg"); context, e2 = optionalHex(test, "ctx"); mu, e3 = optionalHex(test, "mu"); signature, e4 = decodeHex(test.Get("sig")); randomness, e5 = optionalHex(test, "rnd")
+	if e1 != nil or e2 != nil or e3 != nil or e4 != nil or e5 != nil { ret malformed() }
+	if len(randomness) == 0 { randomness = bytes(32) }
+	if schema == "mldsa_verify_schema.json"
+	{
+		public, pe = decodeHex(group.Get("publicKey")); if pe != nil { ret malformed() }
+		key, e = crypto.MLDSA87PublicKeyFromBytes(public); if e != nil { ret outcome(false, false) }
+		verified = crypto.MLDSA87VerifyWithContext(key, message, context, signature); ret outcome(verified, verified)
+	}
+	if schema == "mldsa_sign_seed_schema.json"
+	{
+		seed, se = decodeHex(group.Get("privateSeed")); if se != nil { ret malformed() }
+		pair, e = crypto.MLDSA87KeyGen(seed); if e != nil { ret outcome(false, false) }
+		actual = bytes(0); signError:error = nil
+		if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA87SignInternal(pair.privateKey, mu, randomness) }
+		else { actual, signError = crypto.MLDSA87SignWithContext(pair.privateKey, message, context, randomness) }
+		if signError != nil { ret outcome(false, false) }; ret outcome(true, equal(actual, signature))
+	}
+	private, pe = decodeHex(group.Get("privateKey")); if pe != nil { ret malformed() }
+	key, e = crypto.MLDSA87PrivateKeyFromBytes(private); if e != nil { ret outcome(false, false) }
+	actual = bytes(0); signError:error = nil
+	if hasFlag(test, "Internal") { actual, signError = crypto.MLDSA87SignInternal(key, mu, randomness) }
+	else { actual, signError = crypto.MLDSA87SignWithContext(key, message, context, randomness) }
+	if signError != nil { ret outcome(false, false) }; ret outcome(true, equal(actual, signature))
+}
+
+fn decimal(value:string) int64
+{
+	data = strbytes(value); result:int64 = 0
+	if len(data) == 0 { ret -1 }
+	for digit = data
+	{
+		if digit < 48 or digit > 57 { ret -1 }
+		result = result * 10 + int(digit) - 48
+	}
+	ret result
+}
+
+fn selected(mode:string, tcid:int64) bool
+{
+	if mode == "full" { ret true }
+	for i = 2; i < len(argv); i += 1
+	{
+		if decimal(argv[i]) == tcid { ret true }
+	}
+	ret false
+}
+
+fn passes(result:string, value:AuditOutcome) bool
+{
+	if value.malformed { ret false }
+	if result == "valid" { ret value.accepted and value.exact }
+	if result == "invalid" { ret !value.accepted }
+	if result == "acceptable" { ret !value.accepted or value.exact }
+	ret false
+}
+
+fn runCase(algorithm:string, schema:string, group:json.JsonValue, test:json.JsonValue) AuditOutcome
+{
+	if algorithm == "AES-GCM" or algorithm == "CHACHA20-POLY1305" { ret runAead(algorithm, test) }
+	if algorithm == "HMACSHA224" or algorithm == "HMACSHA256" or algorithm == "HMACSHA384" or algorithm == "HMACSHA512" { ret runHmac(algorithm, test) }
+	if algorithm == "HKDF-SHA-256" or algorithm == "HKDF-SHA-384" { ret runHkdf(algorithm, test) }
+	if algorithm == "ECDSA" { ret runEcdsa(group, test) }
+	if algorithm == "EDDSA" { ret runEd25519(group, test) }
+	if algorithm == "XDH" { ret runX25519(test) }
+	if algorithm == "RSASSA-PKCS1-v1_5" { ret runRsa(group, test, false) }
+	if algorithm == "RSASSA-PSS" { ret runRsa(group, test, true) }
+	if algorithm == "ML-KEM"
+	{
+		parameter = group.Get("parameterSet")
+		if !parameter.IsString() { ret malformed() }
+		if parameter.Str() == "ML-KEM-768" { ret runKem768(schema, test) }
+		if parameter.Str() == "ML-KEM-1024" { ret runKem1024(schema, test) }
+		ret malformed()
+	}
+	if algorithm == "ML-DSA-44" { ret runDsa44(group, test, schema) }
+	if algorithm == "ML-DSA-65" { ret runDsa65(group, test, schema) }
+	if algorithm == "ML-DSA-87" { ret runDsa87(group, test, schema) }
+	ret malformed()
+}
+
+fn main()
+{
+	if len(argv) < 2 { eprintln("usage: runner FILE MODE [TCID ...]"); exit(2) }
+	contents, e = os.Readfile(argv[0]); if e != nil { eprintln("read failed"); exit(1) }
+	document, e = json.Parse(contents); if e != nil or !document.IsObject() { eprintln("malformed JSON"); exit(1) }
+	algorithmValue = document.Get("algorithm"); schemaValue = document.Get("schema"); groups = document.Get("testGroups")
+	if !algorithmValue.IsString() or !schemaValue.IsString() or !groups.IsArray() { eprintln("malformed metadata"); exit(1) }
+	algorithm = algorithmValue.Str(); schema = schemaValue.Str(); executed:int64 = 0; valid:int64 = 0; invalid:int64 = 0; acceptable:int64 = 0; skipped:int64 = 0; failures:int64 = 0
+	for gi = 0; gi < groups.Len(); gi += 1
+	{
+		group = groups.At(gi); tests = group.Get("tests")
+		if !group.IsObject() or !tests.IsArray() { eprintln("malformed group"); exit(1) }
+		if algorithm == "RSASSA-PSS" and ((group.Get("sha").IsString() and group.Get("sha").Str() == "SHA-1") or (group.Get("mgfSha").IsString() and group.Get("mgfSha").Str() == "SHA-1"))
+		{
+			skipped += tests.Len(); continue
+		}
+		for ti = 0; ti < tests.Len(); ti += 1
+		{
+			test = tests.At(ti); idValue = test.Get("tcId"); resultValue = test.Get("result")
+			if !test.IsObject() or !idValue.IsNumber() or !resultValue.IsString() { eprintln("malformed test metadata"); exit(1) }
+			id = int(idValue.Num()); result = resultValue.Str()
+			if !selected(argv[1], id) { continue }
+			executed += 1
+			if result == "valid" { valid += 1 } else if result == "invalid" { invalid += 1 } else if result == "acceptable" { acceptable += 1 } else { println("FAIL tcId={} unknown-result", id); failures += 1; continue }
+			value = runCase(algorithm, schema, group, test)
+			if !passes(result, value)
+			{
+				reason = "rejected"
+				if value.malformed { reason = "malformed-corpus" } else if value.accepted and !value.exact { reason = "accepted-wrong-output" } else if value.accepted { reason = "unexpected-accept" }
+				println("FAIL tcId={} result={} reason={}", id, result, reason); failures += 1
+			}
+		}
+	}
+	println("SUMMARY executed={} valid={} invalid={} acceptable={} skipped={} failures={}", executed, valid, invalid, acceptable, skipped, failures)
+}

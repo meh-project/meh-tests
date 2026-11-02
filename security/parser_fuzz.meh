@@ -1,0 +1,45 @@
+@inc crypto
+@inc gzip
+@inc http
+@inc tar
+@inc tls
+
+// parser_fuzz exercises hostile, truncated and high-entropy inputs through
+// the bounded binary/text parsers. It is intentionally deterministic so the
+// same corpus can run under AddressSanitizer and a future fuzz driver.
+fn main()
+{
+	for size = 0; size <= 4096; size += 17
+	{
+		data = bytes(size)
+		for i = 0; i < len(data); i += 1
+		{
+			value = (i * 131 + size * 17 + 29) & 255
+			for n:byte = 0; n < 255; n += 1
+			{
+				if int(n) == value
+				{
+					data[i] = n
+					break
+				}
+			}
+		}
+		_, de = crypto.ParseDER(data)
+		_, ge = gzip.Gunzip(data)
+		_, te = tar.ParseTar(data)
+		_, xe = crypto.ParseX509(data)
+		_, ue = http.ParseURL(str(data, 0, len(data)))
+		_, ae = tls.Tls13ParseALPN(data)
+		fe = tls.Tls13ValidateEarlyDataExtension(data)
+		_, _, te2 = tls.Tls13UnframeInner(data)
+		_ = de
+		_ = ge
+		_ = te
+		_ = xe
+		_ = ue
+		_ = ae
+		_ = fe
+		_ = te2
+	}
+	println("parser fuzz smoke ok")
+}

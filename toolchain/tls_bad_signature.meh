@@ -1,0 +1,25 @@
+// TLS signature primitive acceptance fixture: a tampered RSA-PKCS1 signature
+// must never verify as a valid ServerKeyExchange signature.
+@inc crypto
+
+fn main()
+{
+	modulus = bytes(128)
+	modulus[0] = 0x80
+	modulus[127] = 0x01
+	exponent = [1, 0, 1]
+	// A malformed signature is rejected before any transcript-dependent result
+	// can be accepted.
+	key, e = crypto.NewRSAPublicKey(modulus, exponent)
+	if e != nil
+	{
+		println("bad signature rejected")
+		ret
+	}
+	if crypto.RSAVerifySHA256(key, bytes(32), bytes(128))
+	{
+		println("bad signature accepted")
+		exit(1)
+	}
+	println("bad signature rejected")
+}

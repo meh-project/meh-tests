@@ -1,0 +1,40 @@
+@inc os
+// The http module against live HTTP and HTTPS servers. This is opt-in because
+// release gating must not depend on public-network availability; override the
+// URLs to use a controlled endpoint when needed.
+@inc http
+@inc crypto
+
+if os.Envstr("MEH_ALLOW_NETWORK_TESTS", "") != "1"
+{
+	println("remote HTTP: skipped (set MEH_ALLOW_NETWORK_TESTS=1 to enable)")
+	exit(0)
+}
+
+u = os.Envstr("MEH_HTTP_URL", "http://example.com/")
+b, e = http.GetWithStore(u, crypto.NewTrustStore())
+if e != nil
+{
+	println("get failed: {}", e)
+	exit(1)
+}
+if len(b) == 0
+{
+	println("empty http body")
+	exit(1)
+}
+
+u2 = os.Envstr("MEH_HTTP_URL_TLS", "https://example.com/")
+b2, e2 = http.GetWithStore(u2, crypto.NewTrustStore())
+if e2 != nil
+{
+	println("https get failed: {}", e2)
+	exit(1)
+}
+if len(b2) == 0
+{
+	println("empty https body")
+	exit(1)
+}
+
+println("http remote ok ({} HTTP bytes; {} HTTPS bytes)", len(b), len(b2))

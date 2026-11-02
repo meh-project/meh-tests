@@ -1,0 +1,27 @@
+// Public HTTPS fixture: these bodies exceed the HTTP/2 default 65535-byte
+// flow-control window, so a client that never sends WINDOW_UPDATE stalls until
+// its deadline fires instead of returning the body.
+@inc os
+@inc http
+
+fn main()
+{
+	hosts = ["github.com", "www.google.com"]
+	for host = hosts
+	{
+		start = clock()
+		body, e = http.Get("https://" + host + "/")
+		elapsed = clock() - start
+		if e != nil
+		{
+			println("{}: http.Get failed after {}ms: {}", host, elapsed, e)
+			exit(1)
+		}
+		if len(body) == 0
+		{
+			println("{}: http.Get returned an empty body", host)
+			exit(1)
+		}
+		println("{}: ok {}ms ({} bytes)", host, elapsed, len(body))
+	}
+}

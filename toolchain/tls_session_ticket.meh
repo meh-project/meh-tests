@@ -1,0 +1,38 @@
+// In-memory TLS 1.3 ticket and PSK encoding checks.
+@inc tls
+@inc crypto
+
+fn main()
+{
+	store = tls.NewTlsSessionTicketStore(60)
+	if store.Enabled() { println("disabled ticket store enabled"); exit(1) }
+	e = store.Initialise()
+	if e != nil or !store.Enabled() { println("ticket store initialisation failed"); exit(1) }
+	psk = bytes(32)
+	session, e = store.Issue(psk, tls.TLS13CipherAES128GCM, 256)
+	if e != nil or session == nil or session.EarlyDataLimit() != tls.TLS13MaxEarlyData { println("ticket issue failed"); exit(1) }
+	accepted, e = store.Accept(session.Ticket(), tls.TLS13CipherAES128GCM, 256)
+	if e != nil or accepted == nil or accepted.EarlyDataLimit() != tls.TLS13MaxEarlyData or !crypto.ConstantTimeEqual(accepted.PSK(), psk) { println("ticket accept failed"); exit(1) }
+	e = store.Consume(session.Ticket(), tls.TLS13CipherAES128GCM, 256)
+	if e != nil { println("ticket consume failed"); exit(1) }
+	_, e = store.Accept(session.Ticket(), tls.TLS13CipherAES256GCM, 384)
+	if e == nil { println("mismatched ticket accepted"); exit(1) }
+	tampered = session.Ticket(); tampered[0] = tampered[0] ^ 1
+	_, e = store.Accept(tampered, tls.TLS13CipherAES128GCM, 256)
+	if e == nil { println("tampered ticket accepted"); exit(1) }
+	e = store.Consume(session.Ticket(), tls.TLS13CipherAES128GCM, 256)
+	if e == nil { println("ticket replay accepted"); exit(1) }
+	identity = tls.NewTls13PSKIdentity(strbytes("ticket"), 7)
+	binder = bytes(32)
+	extension, e = tls.Tls13BuildPSKExtension([identity], [binder])
+	if e != nil { println("PSK extension build failed"); exit(1) }
+	parsed, e = tls.Tls13ParsePSKExtension(extension[4:len(extension)])
+	first = parsed.Identities()[0]
+	if e != nil or len(parsed.Identities()) != 1 or len(parsed.Binders()) != 1 { println("PSK extension parse failed"); exit(1) }
+	if first.ObfuscatedAge() != 7 { println("PSK identity age failed"); exit(1) }
+	_, e = tls.Tls13PSKBinder(psk, bytes(0), 256)
+	if e != nil { println("PSK binder failed"); exit(1) }
+	if tls.Tls13ValidateEarlyDataExtension(bytes(0)) != nil { println("valid early-data extension rejected"); exit(1) }
+	if tls.Tls13ValidateEarlyDataExtension([1]) == nil { println("malformed early-data extension accepted"); exit(1) }
+	println("tls session ticket ok")
+}

@@ -1,0 +1,29 @@
+// Public HTTPS fetch for the BSD gate. It exits 2 when the fetch fails so the
+// caller can skip a guest without outbound networking.
+@inc os
+@inc http
+
+fn main()
+{
+	url = os.Envstr("MEH_BSD_FETCH_URL", "https://grimdork.net/redact/syntax/manifest.json")
+	limit = os.Envint("MEH_BSD_FETCH_MS", 15000)
+	start = clock()
+	body, e = http.Get(url)
+	elapsed = clock() - start
+	if e != nil
+	{
+		println("bsd https fetch failed after {}ms: {}", elapsed, e)
+		exit(2)
+	}
+	if len(body) == 0
+	{
+		println("bsd https fetch returned an empty body")
+		exit(1)
+	}
+	if elapsed > limit
+	{
+		println("bsd https fetch too slow: {}ms (limit {}ms)", elapsed, limit)
+		exit(1)
+	}
+	println("bsd https fetch ok: {}ms ({} bytes)", elapsed, len(body))
+}

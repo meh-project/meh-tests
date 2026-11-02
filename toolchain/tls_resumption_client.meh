@@ -1,0 +1,35 @@
+@inc os
+@inc tls
+@inc crypto
+
+fn earlyData() []byte, error
+{
+	if os.Envstr("MEH_TLS_EARLY_ERROR", "0") == "1" { ret bytes(0), error("early source failed") }
+	if os.Envstr("MEH_TLS_EARLY_OVERSIZE", "0") == "1" { ret bytes(tls.TLS13MaxEarlyData + 1), nil }
+	ret strbytes("hello early"), nil
+}
+
+fn main()
+{
+	caFile, e = os.Open(os.Envstr("MEH_TLS_CA_DER", ""), "r")
+	if e != nil { println("ca open failed"); exit(1) }
+	ca = bytes(65536); n, e = caFile.read(ca); caFile.close()
+	if e != nil { println("ca read failed"); exit(1) }; ca = ca[0:n]
+	store = crypto.NewTrustStore(); e = store.AddDER(ca)
+	if e != nil { println("ca parse failed"); exit(1) }
+	cache = tls.NewTlsClientSessionCache(); config = tls.NewTlsClientConfig(store); config.SessionCache(cache); config.EnableEarlyData(earlyData)
+	host = os.Envstr("MEH_TLS_HOST", "localhost"); port = os.Envint("MEH_TLS_SERVER_PORT", 18443)
+	first, e = tls.TlsDialWithConfig(host, port, 5, config)
+	if e != nil { println("fresh handshake failed: " + e.str()); exit(1) }
+	if first.Resumed() { println("fresh handshake was resumed"); exit(1) }
+	drain = bytes(1); _, e = first.read(drain); first.close()
+	if e != nil { println("ticket capture failed"); exit(1) }
+	second, e = tls.TlsDialWithConfig(host, port, 5, config)
+	if e != nil { println("resumed handshake failed: " + e.str()); exit(1) }
+	if !second.Resumed() { println("server did not resume handshake"); exit(1) }
+	expectedEarly = os.Envstr("MEH_TLS_EXPECT_EARLY", "accept")
+	if expectedEarly == "accept" and !second.EarlyDataAccepted() { println("server did not accept early data"); exit(1) }
+	if expectedEarly == "reject" and second.EarlyDataAccepted() { println("server unexpectedly accepted early data"); exit(1) }
+	second.close()
+	println("tls resumption ok")
+}

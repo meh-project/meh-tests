@@ -1,0 +1,122 @@
+@mod crypto
+
+mut aesFixtureCalls:int64
+mut aesFixtureWipes:int64
+extern fn meh_aes_subbyte_real(value:int64) int64
+extern fn meh_aes_encrypt_real(keys:uint64, rounds:int64, input:uint64, output:uint64)
+extern fn meh_aes_product_real(a:uint64, b:uint64, output:uint64)
+fn meh_aes_subbyte(value:int64) int64 { aesFixtureCalls += 1; ret meh_aes_subbyte_real(value) }
+fn meh_aes_encrypt(keys:uint64, rounds:int64, input:uint64, output:uint64)
+{
+	aesFixtureCalls += 1
+	meh_aes_encrypt_real(keys, rounds, input, output)
+}
+fn meh_aes_product(a:uint64, b:uint64, output:uint64)
+{
+	aesFixtureCalls += 1
+	meh_aes_product_real(a, b, output)
+}
+fn AESTestCalls() int64 { ret aesFixtureCalls }
+fn AESTestWipes() int64 { ret aesFixtureWipes }
+fn AESTestAvailable() int64 { ret cryptoAESHardwareNative() }
+fn AESTestCounter(input:[]byte, expected:[]byte) bool
+{
+	if len(input) != 16 or len(expected) != 16 { ret false }
+	// Exercise an unaligned counter and check both surrounding guard bytes.
+	data = bytes(18)
+	data[0] = 0xa5
+	data[17] = 0x5a
+	for i = 0; i < 16; i += 1 { data[i + 1] = input[i] }
+	aesIncrementCounter(rawLoadPtr(rawAddr(data), 24) + uint(1))
+	if data[0] != 0xa5 or data[17] != 0x5a { ret false }
+	for i = 0; i < 16; i += 1 { if data[i + 1] != expected[i] { ret false } }
+	ret true
+}
+fn aesFixtureObserveWipe(data:uint64, length:int64)
+{
+	for i = 0; i < length; i += 1
+	{
+		if rawLoad8(data, i) != 0 { eprintln("AES workspace was not wiped"); exit(1) }
+	}
+	aesFixtureWipes += 1
+}
+fn AESTestSbox(expected:[]byte) bool
+{
+	if len(expected) != 256 { ret false }
+	for i = 0; i < 256; i += 1
+	{
+		if meh_aes_subbyte(i) != int(expected[i]) { ret false }
+	}
+	ret true
+}
+fn AESTestProduct(a:[]byte, b:[]byte, expected:[]byte) bool
+{
+	out = bytes(18)
+	out[0] = 0xa5
+	out[17] = 0xa5
+	meh_aes_product(aesLoadWord(rawLoadPtr(rawAddr(a), 24)), aesLoadWord(rawLoadPtr(rawAddr(b), 24)), rawLoadPtr(rawAddr(out), 24) + uint(1))
+	if out[0] != 0xa5 or out[17] != 0xa5 { ret false }
+	for i = 0; i < 16; i += 1 { if out[i + 1] != expected[i] { ret false } }
+	ret true
+}
+fn AESTestBounds() bool
+{
+	// Invalid lengths must return before dereferencing dummy non-null pointers.
+	if cryptoAESGCMNative(1, 16, 1, 12, 0, 0, 1, 68719476705, 1, 0) != 0 { ret false }
+	if cryptoAESGCMNative(1, 16, 1, 12, 0, 0, 1, 68719476721, 1, 1) != 0 { ret false }
+	if cryptoAESGCMNative(1, 16, 1, 2305843009213693952, 0, 0, 0, 0, 1, 0) != 0 { ret false }
+	if cryptoAESGCMNative(1, 16, 1, 12, 1, 2305843009213693952, 0, 0, 1, 0) != 0 { ret false }
+	if cryptoAESGCMNative(1, 16, 1, 12, 1, -1, 0, 0, 1, 0) != 0 { ret false }
+	if cryptoAESGCMNative(0, 16, 1, 12, 0, 0, 0, 0, 1, 0) != 0 { ret false }
+	ret true
+}
+fn aesFixtureUnaligned(value:[]byte) []byte
+{
+	out = bytes(len(value) + 1)
+	for i = 0; i < len(value); i += 1 { out[i + 1] = value[i] }
+	ret out
+}
+fn aesFixtureMatches(data:[]byte, offset:int64, expected:[]byte) bool
+{
+	for i = 0; i < len(expected); i += 1 { if data[offset + i] != expected[i] { ret false } }
+	ret true
+}
+fn aesFixtureUntouched(data:[]byte) bool
+{
+	for value = data { if value != 0xa5 { ret false } }
+	ret true
+}
+fn aesFixtureFill(data:[]byte)
+{
+	for i = 0; i < len(data); i += 1 { data[i] = 0xa5 }
+}
+fn AESTestNativeVector(key:[]byte, nonce:[]byte, aad:[]byte, message:[]byte, sealed:[]byte, valid:bool) bool
+{
+	k = aesFixtureUnaligned(key)
+	n = aesFixtureUnaligned(nonce)
+	a = aesFixtureUnaligned(aad)
+	s = aesFixtureUnaligned(sealed)
+	kp = rawLoadPtr(rawAddr(k), 24) + uint(1)
+	np = rawLoadPtr(rawAddr(n), 24) + uint(1)
+	ap = rawLoadPtr(rawAddr(a), 24) + uint(1)
+	sp = rawLoadPtr(rawAddr(s), 24) + uint(1)
+	out = bytes(len(sealed) + 16)
+	op = rawLoadPtr(rawAddr(out), 24)
+	aesFixtureFill(out)
+	result = cryptoAESGCMNative(kp, len(key), np, len(nonce), ap, len(aad), sp, len(sealed), op, 1)
+	if !valid { ret result == -1 and aesFixtureUntouched(out) }
+	if result != 1 or !aesFixtureMatches(out, 0, message) { ret false }
+	for index = 0; index < 16; index += 1
+	{
+		s[len(s) - 16 + index] ^= 1
+		aesFixtureFill(out)
+		result = cryptoAESGCMNative(kp, len(key), np, len(nonce), ap, len(aad), sp, len(sealed), op, 1)
+		if result != -1 or !aesFixtureUntouched(out) { ret false }
+		s[len(s) - 16 + index] ^= 1
+	}
+	// Authentication precedes all output, including overlapping input/output.
+	if cryptoAESGCMNative(kp, len(key), np, len(nonce), ap, len(aad), sp, len(sealed), sp, 1) != 1 { ret false }
+	if !aesFixtureMatches(s, 1, message) { ret false }
+	if cryptoAESGCMNative(kp, len(key), np, len(nonce), ap, len(aad), sp, len(message), sp, 0) != 1 { ret false }
+	ret aesFixtureMatches(s, 1, sealed)
+}

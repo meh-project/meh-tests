@@ -1,0 +1,27 @@
+@inc tls
+@inc crypto
+
+class RejectReplayPolicy
+{
+	fn AllowEarlyData(identity:[]byte, clientAddress:string, age:int64) bool
+	{
+		ret false
+	}
+}
+
+fn noEarlyData() []byte, error
+{
+	ret bytes(0), nil
+}
+
+fn main()
+{
+	store = crypto.NewTrustStore()
+	client = tls.NewTlsClientConfig(store)
+	if client.EnableEarlyData(noEarlyData) != nil { println("client early data source rejected"); exit(1) }
+	policy:tls.TlsReplayPolicy = new RejectReplayPolicy
+	credentials:tls.TlsCredentials = nil
+	server = new tls.TlsServerConfig(credentials)
+	if server.EnableEarlyData(policy) != nil { println("server replay policy rejected"); exit(1) }
+	println("tls early data configuration ok")
+}

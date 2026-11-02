@@ -1,0 +1,96 @@
+// One-shot TLS client used by external interoperability tests.
+@inc os
+@inc tls
+@inc crypto
+
+fn containsBytes(data:[]byte, needle:[]byte) bool
+{
+	if len(needle) == 0 { ret true }
+	if len(needle) > len(data) { ret false }
+	for start = 0; start <= len(data) - len(needle); start += 1
+	{
+		found = true
+		for i = 0; i < len(needle); i += 1
+		{
+			if data[start + i] != needle[i]
+			{
+				found = false
+				break
+			}
+		}
+		if found { ret true }
+	}
+	ret false
+}
+
+fn main()
+{
+	e:error = nil
+	store = crypto.NewTrustStore()
+	pemPath = os.Envstr("MEH_TLS_CA_PEM", "")
+	if pemPath != ""
+	{
+		pem, e = os.Readfile(pemPath)
+		if e != nil { println("ca read failed"); exit(1) }
+		e = store.AddPEM(pem)
+	}
+	else
+	{
+		caFile, e = os.Open(os.Envstr("MEH_TLS_CA_DER", ""), "r")
+		if e != nil { println("ca open failed"); exit(1) }
+		ca = bytes(65536)
+		caLength, e = caFile.read(ca)
+		caFile.close()
+		if e != nil { println("ca read failed"); exit(1) }
+		ca = ca[0:caLength]
+		e = store.AddDER(ca)
+	}
+	if e != nil { println("ca parse failed"); exit(1) }
+	connection:tls.SecureConn = nil
+	protocol = os.Envstr("MEH_TLS_ALPN", "")
+	group = os.Envint("MEH_TLS_KEY_EXCHANGE_GROUP", 0)
+	if group != 0
+	{
+		config = tls.NewTlsClientConfig(store)
+		config.KeyExchangeGroups([group])
+		if protocol != "" { config.ALPN([protocol]) }
+		connection, e = tls.TlsDialWithConfig(os.Envstr("MEH_TLS_HOST", "localhost"), os.Envint("MEH_TLS_SERVER_PORT", 18443), os.Envint("MEH_TLS_TIMEOUT", 5), config)
+	}
+	else if protocol != ""
+	{
+		protocols = new([]string)
+		append(protocols, protocol)
+		connection, e = tls.TlsDialWithALPN(os.Envstr("MEH_TLS_HOST", "localhost"), os.Envint("MEH_TLS_SERVER_PORT", 18443), os.Envint("MEH_TLS_TIMEOUT", 5), protocols, store)
+		if e == nil and connection.SelectedProtocol() != protocol
+		{
+			println("unexpected ALPN protocol")
+			connection.close()
+			exit(1)
+		}
+	}
+	else
+	{
+		connection, e = tls.TlsDialWithStore(os.Envstr("MEH_TLS_HOST", "localhost"), os.Envint("MEH_TLS_SERVER_PORT", 18443), os.Envint("MEH_TLS_TIMEOUT", 5), store)
+	}
+	if e != nil { println("tls dial failed: " + e.str()); exit(1) }
+	request = os.Envstr("MEH_TLS_REQUEST", "")
+	if request != ""
+	{
+		_, e = connection.writeStr(request)
+		if e != nil { println("request write failed"); connection.close(); exit(1) }
+		response = bytes(65536)
+		_, e = connection.read(response)
+		if e != nil { println("response read failed"); connection.close(); exit(1) }
+		body = bytes(65536)
+		_, e = connection.read(body)
+		if e != nil { println("body read failed"); connection.close(); exit(1) }
+		if !containsBytes(response, strbytes("HTTP/1.1")) or (!containsBytes(response, strbytes("tls http ok")) and !containsBytes(body, strbytes("tls http ok")))
+		{
+			println("unexpected HTTP response")
+			connection.close()
+			exit(1)
+		}
+		println("HTTP response ok")
+	}
+	connection.close()
+}

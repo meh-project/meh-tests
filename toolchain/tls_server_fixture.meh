@@ -1,0 +1,56 @@
+@inc os
+@inc tls
+@inc crypto
+
+fn main()
+{
+	certificatePath = os.Envstr("MEH_TLS_CERT_DER", "")
+	keyPath = os.Envstr("MEH_TLS_KEY_DER", "")
+	port = os.Envint("MEH_TLS_SERVER_PORT", 18443)
+	certificateFile, e = os.Open(certificatePath, "r")
+	if e != nil { println("certificate read failed"); exit(1) }
+	certificateDER = bytes(65536)
+	certificateLength, e = certificateFile.read(certificateDER)
+	certificateFile.close()
+	if e != nil { println("certificate read failed"); exit(1) }
+	certificateDER = certificateDER[0:certificateLength]
+	parsed, e = crypto.ParseX509(certificateDER)
+	if e != nil or !crypto.ConstantTimeEqual(parsed.DER(), certificateDER)
+	{
+		println("certificate bytes changed during parse")
+		exit(1)
+	}
+	keyFile, e = os.Open(keyPath, "r")
+	if e != nil { println("key read failed"); exit(1) }
+	keyDER = bytes(65536)
+	keyLength, e = keyFile.read(keyDER)
+	keyFile.close()
+	if e != nil { println("key read failed"); exit(1) }
+	keyDER = keyDER[0:keyLength]
+	chain = new([][]byte)
+	append(chain, certificateDER)
+	credentials, e = tls.NewTlsCredentialsFromDER(chain, keyDER)
+	if e != nil { println("credentials rejected"); exit(1) }
+	config = new tls.TlsServerConfig(credentials)
+	group = os.Envint("MEH_TLS_KEY_EXCHANGE_GROUP", 0)
+	if group != 0 { config.KeyExchangeGroups([group]) }
+	config.HandshakeTimeout(os.Envint("MEH_TLS_TIMEOUT", 20))
+	protocol = os.Envstr("MEH_TLS_ALPN", "")
+	if protocol != "" { config.ALPN([protocol]) }
+	listener, e = tls.ListenTLS("127.0.0.1", port, 8, config)
+	if e != nil { println("listen failed"); exit(1) }
+	readyPath = os.Envstr("MEH_TLS_READY_FILE", "")
+	if readyPath != ""
+	{
+		ready, re = os.Create(readyPath, 0o600)
+		if re != nil { listener.Close(); println("ready file failed"); exit(1) }
+		_, re = ready.writeStr(port.str())
+		closeError = ready.close()
+		if re != nil or closeError != nil { listener.Close(); println("ready file failed"); exit(1) }
+	}
+	println("ready: " + port.str())
+	connection, e = listener.Accept()
+	if e != nil { println("handshake failed: " + e.str()); listener.Close(); exit(1) }
+	connection.close()
+	listener.Close()
+}

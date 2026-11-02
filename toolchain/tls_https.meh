@@ -1,0 +1,24 @@
+// TLS fetch attempt. Native TLS is stubbed in the runtime, so TlsDial returns
+// a clear "not implemented" error; this asserts the stub path and that the tls
+// module links. Once native TLS lands this becomes a live HTTPS fetch again.
+@inc os
+@inc strings
+@inc tls
+
+host = os.Envstr("MEH_TLS_TEST_HOST", "example.com")
+port = os.Envint("MEH_TLS_TEST_PORT", 443)
+
+c, e = tls.TlsDial(host, port)
+if e == nil
+{
+	c.close()
+	println("tls stub did not fail as expected")
+	exit(1)
+}
+ok, me = strings.Match("not implemented", e.str())
+if !ok or me != nil
+{
+	println("unexpected tls error: {}", e)
+	exit(1)
+}
+println("tls stub returns: {}", e)

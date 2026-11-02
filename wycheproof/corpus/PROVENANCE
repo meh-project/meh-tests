@@ -1,0 +1,6 @@
+C2SP Wycheproof corpus for the Meh regression audit.
+Upstream: https://github.com/C2SP/wycheproof
+Commit: 3fa63dd0344abb611f1fb1d77e119938603ea230
+Vectors: 58 unchanged files from testvectors_v1
+Schemas: 21-file dependency closure
+Licence: Apache-2.0 (see LICENSE)
