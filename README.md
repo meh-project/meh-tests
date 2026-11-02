@@ -50,9 +50,9 @@ stage-2 runner omits that acceptance job by default.
 
 ## Extraction verification
 
-The snapshot transferred 174 files. Tracked test contents fell from 32,300,191
-to 5,800,451 bytes: 26,499,740 test bytes moved (82.04%), plus the platform
-scripts. Allocated compiler test-tree size fell from approximately 36 MiB to
+The snapshot transferred 174 files. Transferred original test contents totalled 26,494,439 bytes (82.03%), plus
+the platform scripts. After integration, tracked compiler test contents fell
+from 32,300,191 to 5,806,151 bytes. Allocated compiler test-tree size fell from approximately 36 MiB to
 11 MiB. Git history size is unaffected by a snapshot extraction.
 
 Verification completed on macOS ARM64:
