@@ -33,4 +33,4 @@ exactly; invalid inputs must reject; acceptable inputs may reject or match
 exactly. Valid ML-KEM implicit-rejection cases must return the specified secret.
 This is implementation/vector evidence, not a formal proof or certification.
 The broader platform and peer requirements are in the
-[security release gate](../../meh/docs/security-remediation.md#sec-3-release-gate).
+[security release gate](../../meh-docs/security-remediation.md#sec-3-release-gate).
