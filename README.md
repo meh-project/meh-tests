@@ -47,3 +47,33 @@ Apache-2.0 licence and provenance in `wycheproof/corpus/`.
 `toolchain/stage2_runtime_acceptance_test.sh` runs the retained stage-2 runtime
 matrix with the extracted TLS root-recovery peer job enabled. The compiler's
 stage-2 runner omits that acceptance job by default.
+
+## Extraction verification
+
+The snapshot transferred 174 files. Tracked test contents fell from 32,300,191
+to 5,800,451 bytes: 26,499,740 test bytes moved (82.04%), plus the platform
+scripts. Allocated compiler test-tree size fell from approximately 36 MiB to
+11 MiB. Git history size is unaffected by a snapshot extraction.
+
+Verification completed on macOS ARM64:
+
+- Compared transfer bytes and permissions before deleting originals; checked
+  unchanged fixtures and corpus bytes again after runner integration.
+- Verified every Wycheproof checksum and the complete 21-schema closure.
+- Rebuilt the compiler and passed all 58-file Wycheproof smoke reports:
+  169 executed cases, 108 documented skips, zero failures, bounded to 240 seconds.
+- Passed sibling-default, explicit space-containing root, foreign working
+  directory, missing-checkout and Bash launcher checks.
+- Passed SEC-3 profile orchestration with stub compilers and all four existing
+  VPS/QEMU/image-builder regressions with stub tools. Inspected staged compiler,
+  test and bootstrap archive members and explicit remote roots/revisions.
+- Passed retained PEM parsing, native/LLVM keyshare selection and coroutine ABI
+  checks with the external root deliberately missing.
+- Passed certificate supervisor Go tests with a fresh `GOCACHE`; the pre-existing
+  Go cache incorrectly reported standard packages as absent. Formatted changed
+  Go sources with `gofmt`/`goimports` and checked shell syntax.
+
+A temporary compiler outside its installed library layout initially could not
+find shared runtime/stdlib libraries. Re-running with static libraries passed;
+the test assertions and measurement settings were preserved. Full cryptographic
+audits, live public-network probes and real VM/VPS matrices were not run.
