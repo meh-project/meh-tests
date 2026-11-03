@@ -61,20 +61,7 @@ else
 fi
 
 echo "== bsd smoke: cross-architecture objects =="
-llvm_prefix=${MEH_LLVM_PREFIX:-}
-for target in freebsd/x86_64 freebsd/arm64
-do
-	"$compiler" emit-ir --stdlib "$root/stdlib" --runtime full --target "$target" "$root/tests/toolchain/platformpkg.meh" \
-		--stdlib "$root/stdlib" -o "$tmp/target.ll" --force >/dev/null || fail "emit-ir failed for $target"
-	if [ -n "$llvm_prefix" ] && [ -x "$llvm_prefix/bin/llc" ]; then
-		"$llvm_prefix/bin/llc" -filetype=obj "$tmp/target.ll" -o "$tmp/target.o" || fail "llc failed for $target"
-	elif command -v llc >/dev/null 2>&1; then
-		llc -filetype=obj "$tmp/target.ll" -o "$tmp/target.o" || fail "llc failed for $target"
-	else
-		fail "llc not found for $target"
-	fi
-	echo "bsd smoke: object emission ok for $target"
-done
+run_script "$test_root/llvm/bsd_object_emission_test.sh" "$compiler" || fail "cross-architecture objects failed"
 
 echo "== bsd smoke: benchmark =="
 MEH_CACHE_DIR="$tmp/cache" "$compiler" build --stdlib "$root/stdlib" "$test_root/toolchain/bsd_bench.meh" \
