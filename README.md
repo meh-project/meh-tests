@@ -5,6 +5,9 @@ TLS peer and public-network interoperability checks, and QEMU/VPS release
 validation for Meh. Focused compiler, sanitizer, coroutine, ABI, linker and
 runtime regressions remain in the compiler repository.
 
+See [TESTS.md](TESTS.md) for test selection, exact launch commands, dependencies,
+suite membership and offline, peer, public-network and VM distinctions.
+
 Place `meh-tests` beside `meh`, or set `MEH_COMPILER_ROOT` to the compiler
 checkout. `MEH_TEST_ROOT` overrides the test checkout. Runners resolve roots
 independently of the working directory; quote paths containing spaces.
