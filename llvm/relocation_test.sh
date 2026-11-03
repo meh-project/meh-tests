@@ -109,7 +109,7 @@ for pair in 'security/private_code_review bash' 'security/private_code_native_re
 exit 23
 EOF
 	export MEH_EXPECTED_ROOT="$compiler_root"
-	expect_failure 23 "$interpreter" "$tests/$old.sh" 'argument with spaces' '' --flag
+	expect_failure 23 "$interpreter" "$checkout/$old.sh" 'argument with spaces' '' --flag
 	mv "$tests/llvm/$name.real" "$tests/llvm/$name.sh"
 done
 # Real canonical scripts, stub tools: all 40 IR cases, native cases and QEMU.
